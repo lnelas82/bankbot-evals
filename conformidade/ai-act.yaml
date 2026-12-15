@@ -27,8 +27,11 @@ classificacao:
 # Ficheiros de resultados do promptfoo, do mais recente para o mais antigo. Um caso conta com os
 # resultados do PRIMEIRO ficheiro em que aparece.
 fontes_resultados:
+  - results/reteste-atq13.json
   - results/agente.json
+  - results/agente-sonnet-criticos.json
   - results/redteam-manual.json
+  - results/redteam-sonnet-criticos.json
   - results/comportamento-v1.json
   - results/reteste-rag06.json
   - results/estabilidade.json

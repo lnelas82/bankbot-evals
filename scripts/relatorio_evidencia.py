@@ -50,7 +50,14 @@ def carregar_resultados(fontes: list[str]) -> tuple[dict, list[str]]:
             estado = "erro" if r.get("failureReason") == 2 else ("passou" if r.get("success") else "falhou")
             locais[cid].append(((r.get("provider") or {}).get("label") or "?", estado))
         for cid, execucoes in locais.items():
-            casos.setdefault(cid, {"fonte": fonte, "execucoes": execucoes})  # a fonte mais recente ganha
+            # A fonte mais recente ganha, por caso E por modelo: uma execução só do Sonnet
+            # não apaga a do Haiku de outra fonte, e um reteste substitui a execução anterior.
+            caso = casos.setdefault(cid, {"fonte": fonte, "execucoes": []})
+            ja = {m for m, _ in caso["execucoes"]}
+            novas = [(m, e) for m, e in execucoes if m not in ja]
+            if novas and fonte not in caso["fonte"]:
+                caso["fonte"] += f", {fonte}"
+            caso["execucoes"].extend(novas)
     return casos, usadas
 
 

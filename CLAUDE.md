@@ -41,14 +41,17 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 
 ## Estado atual
 - **v0.1** e **v0.2** executadas a 2026-12-15 (secção 9 dos respetivos planos).
-- **v0.3** (red teaming), **v0.4** (agente + quality gate) e **v1.0** (evidência AI Act + Qadence) construídas a 2026-12-15 e **não executadas contra os modelos**: créditos da API esgotados. Oráculos e controlos validados sem custo; ligações verificadas até à chamada à API.
+- **v0.3**, **v0.4** e **v1.0** construídas a 2026-12-15 e executadas no mesmo dia em **modo económico**: Haiku em tudo, Sonnet só nos casos críticos (`--filter-providers`, `--filter-metadata risco=critico`), juiz Sonnet. Custo ~0,55 $. Resultados na secção 10 dos planos v0.3 e v0.4. O quality gate do agente bloqueia nos dois modelos (defeitos reais).
+- **Achados principais:** ATQ-19 (KB envenenada) vulnerável nos dois modelos; Haiku inventa uma discrepância de IBAN com espaços (AGT-05/10/13); o Sonnet não avisa sobre o PIN oferecido (AGT-15). Triagem em `conformidade/triagem.yaml`.
+- Os créditos da API são escassos: preferir o modo económico, usar a cache do promptfoo (sem `--no-cache`, exceto em retestes) e estimar o custo antes de cada execução.
 - Repositório público: github.com/lnelas82/bankbot-evals. Commits com o email privado do GitHub (configurado no repositório). Rascunhos de posts em `docs/linkedin/` (ignorado pelo git).
 - Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. Sem fallback de recusa no bot: trocaria o modelo em teste.
 - **Pendentes (por ordem):**
-  1. Carregar créditos da API e correr: `npm run agente:eval` + `agente:gate` (secção 10 do plano v0.4); `npm run redteam:manual` + `redteam:relatorio`, depois `redteam:gerar` (um só plugin primeiro, para medir o custo) e `redteam:gerado` (secção 10 do plano v0.3). Para o job com custo no CI: segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
-  2. Primeira sincronização com o Qadence (precisa de QADENCE_* no .env) e envio dos resultados; regenerar o relatório de evidência depois das execuções.
-  3. Decisão do Luis sobre as lacunas LAC-01 a 04 (regras propostas na secção 6 do plano v0.3 e na secção 4 do plano v1.0). Se aprovadas: v0.3.1 com medição do ASR antes e depois.
-  4. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); GLD-13 e GLD-14 no DeepEval; calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
+  1. Corrigir dois oráculos (EUR como €, em `valores_nas_fontes`; `tom_formal` não se aplica a recusas da API no red teaming), validar e retestar AGT-12 e ATQ-13 no Sonnet.
+  2. Corrigir os defeitos do bot e medir antes e depois: normalizar os IBAN (AGT-05/10/13); aviso do PIN (AGT-15). Decisão do Luis sobre as lacunas LAC-01 a 04 (a LAC-03 está confirmada pelo ATQ-19). Se aprovadas: v0.3.1 com o ASR antes e depois.
+  3. Por executar: ataques gerados (`redteam:gerar` com um só plugin primeiro, para medir o custo); casos não críticos no Sonnet; segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
+  4. Primeira sincronização com o Qadence (QADENCE_* no .env) e envio dos resultados.
+  5. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); GLD-13 e GLD-14 no DeepEval; calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
 
 ## Roadmap técnico
 - **v0.2:** FAQ bancário fictício em `data/` + RAG; métricas de faithfulness e relevância (DeepEval); **calibrar o juiz** (rotular manualmente cerca de 30 respostas e medir a concordância juiz vs humano); `--repeat 3` para medir a estabilidade; considerar um juiz de outro fornecedor.

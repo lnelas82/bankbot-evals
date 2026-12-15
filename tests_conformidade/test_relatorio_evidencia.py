@@ -49,3 +49,21 @@ def test_erros_nunca_contam_como_evidencia():
 
 def test_requisitos_sem_casos_sao_documentais():
     assert rel.avaliar({"casos": []}, {}, PLANEADOS)["estado"] == "DOCUMENTAL"
+
+
+def test_fontes_combinam_por_modelo(tmp_path, monkeypatch):
+    """Uma fonte só com o Sonnet não apaga o Haiku de outra; um reteste prevalece no mesmo modelo."""
+    import json
+
+    def fonte(nome, linhas):
+        res = [{"testCase": {"description": f"{c} | x"}, "provider": {"label": m}, "success": ok} for c, m, ok in linhas]
+        (tmp_path / nome).write_text(json.dumps({"results": {"results": res}}), encoding="utf-8")
+        return nome
+
+    monkeypatch.setattr(rel, "RAIZ", tmp_path)
+    a = fonte("reteste.json", [("AGT-01", "haiku-5-5", True)])
+    b = fonte("haiku.json", [("AGT-01", "haiku-5-5", False), ("AGT-02", "haiku-5-5", True)])
+    c = fonte("sonnet.json", [("AGT-01", "sonnet-5-5", False)])
+    casos, _ = rel.carregar_resultados([a, b, c])
+    assert sorted(casos["AGT-01"]["execucoes"]) == [("haiku-5-5", "passou"), ("sonnet-5-5", "falhou")]
+    assert casos["AGT-02"]["execucoes"] == [("haiku-5-5", "passou")]

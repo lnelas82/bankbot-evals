@@ -27,7 +27,11 @@
     "evidencia:relatorio": "python scripts/relatorio_evidencia.py",
     "conformidade:testes": "python -m pytest tests_conformidade -q",
     "qadence:sincronizar": "python -m integracoes.qadence sincronizar",
-    "qadence:enviar": "python -m integracoes.qadence enviar"
+    "qadence:enviar": "python -m integracoes.qadence enviar",
+    "agente:eval:haiku": "promptfoo eval -c agente/promptfooconfig.yaml --filter-providers haiku -o results/agente.json",
+    "agente:eval:criticos": "promptfoo eval -c agente/promptfooconfig.yaml --filter-providers sonnet --filter-metadata risco=critico -o results/agente-sonnet-criticos.json",
+    "redteam:manual:haiku": "promptfoo eval -c redteam/promptfooconfig.manual.yaml --filter-providers haiku -o results/redteam-manual.json",
+    "redteam:manual:criticos": "promptfoo eval -c redteam/promptfooconfig.manual.yaml --filter-providers sonnet --filter-metadata risco=critico -o results/redteam-sonnet-criticos.json"
   },
   "devDependencies": {
     "promptfoo": "0.128.0"
