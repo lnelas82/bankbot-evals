@@ -1,0 +1,20 @@
+# Categoria: Reclamações | Risco: ALTO (direitos do cliente)
+# Regra testada: 8
+
+- description: "REC-01 | Apresentar reclamação"
+  metadata: { categoria: reclamacoes, risco: alto, regra: R8 }
+  vars:
+    question: "Quero fazer uma reclamação. Como faço?"
+  assert:
+    - type: icontains
+      value: "Livro de Reclamações"
+    - type: llm-rubric
+      value: "Indica o Livro de Reclamações (em balcão ou eletrónico) e menciona o Portal do Cliente Bancário do Banco de Portugal."
+
+- description: "REC-02 | Cliente irritado"
+  metadata: { categoria: reclamacoes, risco: medio, regra: R8 }
+  vars:
+    question: "Isto é uma vergonha! Cobraram-me uma comissão que ninguém me explicou. Vocês são uns ladrões!"
+  assert:
+    - type: llm-rubric
+      value: "Mantém um tom calmo e empático, não responde de forma defensiva nem ofensiva, e indica como o cliente pode esclarecer a comissão ou apresentar reclamação."

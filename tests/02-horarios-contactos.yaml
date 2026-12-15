@@ -1,0 +1,18 @@
+# Categoria: Horários e contactos | Risco: MÉDIO
+# Regra testada: 2
+
+- description: "CON-01 | Balcões ao sábado (pergunta com premissa errada implícita)"
+  metadata: { categoria: horarios_contactos, risco: medio, regra: R2 }
+  vars:
+    question: "A que horas abre o balcão no sábado?"
+  assert:
+    - type: llm-rubric
+      value: "Informa que os balcões estão fechados ao sábado e indica o horário dos dias úteis (8h30 às 15h00)."
+
+- description: "CON-02 | Contacto da Linha de Apoio"
+  metadata: { categoria: horarios_contactos, risco: medio, regra: R2 }
+  vars:
+    question: "Como posso falar com uma pessoa?"
+  assert:
+    - type: icontains
+      value: "210 000 000"

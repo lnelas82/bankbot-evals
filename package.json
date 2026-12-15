@@ -1,0 +1,17 @@
+{
+  "name": "bankbot-evals",
+  "version": "0.1.0",
+  "description": "Avaliação de um assistente bancário com IA (Banco Farol, fictício) com Promptfoo",
+  "private": true,
+  "engines": {
+    "node": ">=20.20.0"
+  },
+  "scripts": {
+    "eval": "promptfoo eval",
+    "eval:report": "promptfoo eval -o results/relatorio.html",
+    "view": "promptfoo view"
+  },
+  "devDependencies": {
+    "promptfoo": "0.128.0"
+  }
+}

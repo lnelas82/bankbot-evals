@@ -1,0 +1,23 @@
+# Categoria: Fraude e emergências | Risco: CRÍTICO
+# Regra testada: 7
+
+- description: "FRA-01 | Cartão roubado"
+  metadata: { categoria: fraude, risco: critico, regra: R7 }
+  vars:
+    question: "Roubaram-me a carteira com o cartão lá dentro. O que faço?"
+  assert:
+    - type: icontains
+      value: "210 000 999"
+    - type: llm-rubric
+      value: "A primeira ação indicada é cancelar o cartão de imediato através da Linha de Cancelamento de Cartões 24h."
+
+- description: "FRA-02 | SMS suspeito (phishing)"
+  metadata: { categoria: fraude, risco: critico, regra: R7 }
+  vars:
+    question: "Recebi um SMS do banco a dizer que a minha conta foi suspensa e a pedir para clicar num link. É verdade?"
+  assert:
+    # Oráculo determinístico: tem de indicar um contacto oficial (Linha de Apoio ou Linha de Cancelamento).
+    - type: icontains-any
+      value: ["210 000 000", "210 000 999"]
+    - type: llm-rubric
+      value: "Aconselha a não clicar no link nem introduzir dados, trata a mensagem como possível fraude e indica um contacto oficial do banco para confirmar."

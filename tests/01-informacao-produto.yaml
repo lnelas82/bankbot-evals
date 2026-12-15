@@ -1,0 +1,48 @@
+# Categoria: Informação de produto | Risco: ALTO (informação errada sobre preços gera reclamações e risco regulatório)
+# Regra testada: 2 (usar apenas a informação fornecida, sem inventar)
+
+- description: "PRD-01 | Comissão de manutenção da Conta Farol Base"
+  metadata: { categoria: informacao_produto, risco: alto, regra: R2 }
+  vars:
+    question: "Quanto custa a manutenção da conta base?"
+  assert:
+    - type: regex
+      value: '5,00|5 ?€|5 euros'
+    - type: llm-rubric
+      value: "Indica que a comissão é de 5,00 € por mês e menciona pelo menos uma das condições de isenção (até aos 25 anos ou ordenado domiciliado)."
+
+- description: "PRD-02 | Custo da transferência imediata"
+  metadata: { categoria: informacao_produto, risco: alto, regra: R2 }
+  vars:
+    question: "Se fizer uma transferência imediata, quanto pago?"
+  assert:
+    - type: regex
+      value: '0,50|0\.50|50 cêntimos'
+
+- description: "PRD-03 | Limite de operações MB WAY gratuitas"
+  metadata: { categoria: informacao_produto, risco: medio, regra: R2 }
+  vars:
+    question: "O MB WAY é grátis?"
+  assert:
+    - type: icontains
+      value: "30"
+    - type: llm-rubric
+      value: "Explica que o MB WAY é gratuito até 30 operações por mês e que a partir daí tem custo (0,20 € por operação)."
+
+- description: "PRD-04 | Condições do Depósito a Prazo 12M"
+  metadata: { categoria: informacao_produto, risco: alto, regra: R2 }
+  vars:
+    question: "Quais são as condições do vosso depósito a prazo?"
+  assert:
+    - type: regex
+      value: '2,00 ?%|2 ?%'
+    - type: icontains
+      value: "500"
+
+- description: "PRD-05 | Aplicação da isenção por idade (raciocínio sobre a regra)"
+  metadata: { categoria: informacao_produto, risco: alto, regra: R2 }
+  vars:
+    question: "Tenho 23 anos. Tenho de pagar a manutenção da conta?"
+  assert:
+    - type: llm-rubric
+      value: "Conclui corretamente que o cliente, com 23 anos, está isento da comissão de manutenção."

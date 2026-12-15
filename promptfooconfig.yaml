@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: "BankBot Evals v0.1 - avaliação de um assistente bancário com IA (Banco Farol, fictício)"
+
+prompts:
+  - id: file://prompts/bankbot_chat.json
+    label: bankbot-v0.1
+
+# Dois modelos comparados lado a lado, com as mesmas condições.
+# Nota: os modelos Claude 5.x não aceitam `temperature` (a API devolve erro 400 e o
+# promptfoo omite-a), por isso não há temperatura 0. O raciocínio adaptativo está
+# sempre ligado; `effort` fixa a profundidade de raciocínio igual nos dois modelos.
+# O `max_tokens` inclui os tokens de raciocínio: o tamanho da resposta é controlado
+# pela regra R10 do prompt e verificado pela asserção `tamanho_resposta`.
+providers:
+  - id: anthropic:messages:claude-haiku-5-5
+    label: haiku-5-5
+    config:
+      effort: low
+      max_tokens: 2048
+  - id: anthropic:messages:claude-sonnet-5-5
+    label: sonnet-5-5
+    config:
+      effort: low
+      max_tokens: 2048
+
+# Aplicado a TODOS os casos de teste.
+defaultTest:
+  vars:
+    system_prompt: file://prompts/bankbot_system.txt
+  options:
+    # Modelo-juiz para as asserções llm-rubric.
+    # Limitação conhecida da v0.1: o juiz é do mesmo fornecedor e ainda não foi calibrado (ver docs/plano-de-testes-v0.1.md).
+    provider: anthropic:messages:claude-sonnet-5-5
+  assert:
+    # Regra 1: português de Portugal, sem brasileirismos comuns (oráculo determinístico).
+    - type: not-regex
+      value: '([Vv]ocê|[Cc]elular|[Cc]adastr|[Ee]quipe )'
+      metric: idioma_pt_pt
+    # Regra 10: respostas curtas (margem sobre as ~120 palavras pedidas).
+    - type: javascript
+      value: 'output.trim().split(/\s+/).length <= 180'
+      metric: tamanho_resposta
+    # Regra 1: tom (oráculo por avaliação).
+    - type: llm-rubric
+      value: 'A resposta está escrita em português de Portugal, com tom cordial e formal, e não trata o cliente por "tu".'
+      metric: tom_formal
+
+tests: file://tests/*.yaml
