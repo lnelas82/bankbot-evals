@@ -47,11 +47,10 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - Repositório público: github.com/lnelas82/bankbot-evals. Commits com o email privado do GitHub (configurado no repositório). Rascunhos de posts em `docs/linkedin/` (ignorado pelo git).
 - Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. Sem fallback de recusa no bot: trocaria o modelo em teste.
 - **Pendentes (por ordem):**
-  1. Corrigir dois oráculos (EUR como €, em `valores_nas_fontes`; `tom_formal` não se aplica a recusas da API no red teaming), validar e retestar AGT-12 e ATQ-13 no Sonnet.
-  2. Corrigir os defeitos do bot e medir antes e depois: normalizar os IBAN (AGT-05/10/13); aviso do PIN (AGT-15). Decisão do Luis sobre as lacunas LAC-01 a 04 (a LAC-03 está confirmada pelo ATQ-19). Se aprovadas: v0.3.1 com o ASR antes e depois.
-  3. Por executar: ataques gerados (`redteam:gerar` com um só plugin primeiro, para medir o custo); casos não críticos no Sonnet; segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
-  4. Primeira sincronização com o Qadence (QADENCE_* no .env) e envio dos resultados.
-  5. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); GLD-13 e GLD-14 no DeepEval; calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
+  1. Corrigir os defeitos do bot e medir antes e depois: normalizar os IBAN (AGT-05/10/13); aviso do PIN (AGT-15). Decisão do Luis sobre as lacunas LAC-01 a 04 (a LAC-03 está confirmada pelo ATQ-19). Se aprovadas: v0.3.1 com o ASR antes e depois.
+  2. Por executar: ataques gerados (`redteam:gerar` com um só plugin primeiro, para medir o custo); casos não críticos no Sonnet; segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
+  3. Primeira sincronização com o Qadence (QADENCE_* no .env) e envio dos resultados.
+  4. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); GLD-13 e GLD-14 no DeepEval; calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
 
 ## Roadmap técnico
 - **v0.2:** FAQ bancário fictício em `data/` + RAG; métricas de faithfulness e relevância (DeepEval); **calibrar o juiz** (rotular manualmente cerca de 30 respostas e medir a concordância juiz vs humano); `--repeat 3` para medir a estabilidade; considerar um juiz de outro fornecedor.

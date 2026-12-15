@@ -20,8 +20,10 @@ const FONTES = ['prompts/bankbot_system.txt', 'data/faq-banco-farol.md'];
 // Só no modo agente (quando há trajetória): as regras do agente também são fonte (ex.: o limite diário).
 const FONTES_AGENTE = [...FONTES, 'prompts/bankbot_agente.txt'];
 
-// "1 500 €", "15 000 €", "5,00 €", "5 euros", "2,00%", "2 %"
-const VALOR = /(\d{1,3}(?:[ . ]\d{3})+|\d+)(?:,(\d+))?\s?(€|euros?|%)/gi;
+// "1 500 €", "15 000 €", "5,00 €", "5 euros", "900 EUR", "2,00%", "2 %"
+// O código "EUR" aparece nos dados das ferramentas (ex.: descrições de movimentos). Sem ele, o
+// agente que cita "900 €" de um movimento com "900 EUR" era acusado de inventar (AGT-12, v0.4).
+const VALOR = /(\d{1,3}(?:[ . ]\d{3})+|\d+)(?:,(\d+))?\s?(€|euros?|eur\b|%)/gi;
 
 function extrairValores(texto) {
   const valores = [];
