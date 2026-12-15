@@ -7,7 +7,8 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 
 ## Stack
 - **Promptfoo** (CLI, configuração YAML) para avaliações e, na v0.3, red teaming.
-- **DeepEval** (Python, estilo pytest) a partir da v0.2, para métricas de RAG.
+- **DeepEval** (Python, estilo pytest) a partir da v0.2, para métricas de RAG. Ambiente em `.venv` (Python 3.11; o 3.15 é recente demais para as dependências). Versões fixadas em `requirements.txt`.
+- **Bot** em `bankbot/` (recuperação BM25 + Claude), usado tanto pelo promptfoo (provider Python, `PROMPTFOO_PYTHON` no `.env`) como pelo DeepEval.
 - Modelos: Anthropic (`claude-haiku-5-5`, `claude-sonnet-5-5`). Chave em `.env` (nunca versionar).
 
 ## Comandos
@@ -15,19 +16,28 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - `npm run view`: abre o visualizador do Promptfoo
 - `npm run eval:report`: gera `results/relatorio.html`
 - `npx promptfoo eval --filter-pattern "<ID>"`: corre um subconjunto
+- `npm run eval:estabilidade`: 3 repetições + relatório de casos instáveis
+- `npm run rag:recuperacao` (sem custo) · `npm run rag:metricas` (DeepEval) · com o `.venv` ativo
+- `npm run calibracao:juiz` · `npm run calibracao:concordancia`
 
 ## Convenções (obrigatórias)
 - **Idioma:** todo o conteúdo (casos, documentos, README) em **português de Portugal**.
-- **IDs dos casos:** `<CAT>-<NN>` (PRD, CON, ALU, ACO, DAD, FRA, REC, AMB). Cada caso tem `metadata: { categoria, risco, regra }`.
+- **IDs dos casos:** `<CAT>-<NN>` (PRD, CON, ALU, ACO, DAD, FRA, REC, AMB, RAG). Golden set do RAG: `GLD-NN`; hold-out: `HLD-NN`; calibração: `CAL-NN`; FAQ: `FAQ-NN`. Cada caso tem `metadata: { categoria, risco, regra }`.
 - **Rastreabilidade:** cada regra do prompt de sistema (R1–R10) tem de estar coberta. Ao adicionar ou alterar casos, atualizar a matriz em `docs/plano-de-testes-*.md`.
-- **Oráculos:** casos críticos têm pelo menos uma asserção determinística, além da `llm-rubric`.
+- **Oráculos:** casos críticos têm pelo menos uma asserção determinística, além da `llm-rubric`. Oráculos novos são validados contra as respostas guardadas (falsos positivos) e contra mutantes (falsos negativos) antes de entrarem na suite.
+- **Não ajustar o índice de recuperação ao golden set.** As melhorias são validadas no hold-out (`data/rag-holdout.yaml`), que nunca é usado para afinar.
+- **Faithfulness:** usar sempre `penalize_ambiguous_claims=True` (protegido por `tests_rag/test_oraculos_rag.py`).
 - **Dados 100% fictícios:** nenhum banco, cliente ou cartão real. Para cartões, usar apenas números públicos de teste (ex.: 4111 1111 1111 1111).
 - O prompt de sistema (`prompts/bankbot_system.txt`) é o "documento de requisitos". Se mudar, os testes afetados também mudam.
 
 ## Estado atual
-- **v0.1** executada a 2026-12-15: 50/50 aprovados. Resultados e observações na secção 9 do plano de testes e no README.
-- Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. promptfoo fixado na versão 0.128.0.
-- Próximo passo: v0.2. As observações da secção 9 (juiz com justificações inventadas, oráculo R10 largo, rubrica do AMB-02) entram no plano da v0.2.
+- **v0.1** executada a 2026-12-15: 50/50. **v0.2** executada a 2026-12-15 (detalhe na secção 9 de `docs/plano-de-testes-v0.2.md`).
+- Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. Sem fallback de recusa no bot: trocaria o modelo em teste.
+- **Pendentes da v0.2:**
+  1. Rotulagem humana cega de `calibracao/amostra.csv` (feita pelo Luis, não pelo Claude) e depois `npm run calibracao:concordancia`.
+  2. Medir o GLD-13 e o GLD-14 no DeepEval (a execução parou por falta de créditos da API).
+  3. Faithfulness em modo estrito: acrescentar a pergunta do cliente ao contexto e calibrar o limiar (20/24 pares aprovados).
+  4. Juiz de outro fornecedor: exige outra chave de API (decisão do Luis).
 
 ## Roadmap técnico
 - **v0.2:** FAQ bancário fictício em `data/` + RAG; métricas de faithfulness e relevância (DeepEval); **calibrar o juiz** (rotular manualmente cerca de 30 respostas e medir a concordância juiz vs humano); `--repeat 3` para medir a estabilidade; considerar um juiz de outro fornecedor.

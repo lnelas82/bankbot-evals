@@ -1,7 +1,7 @@
 {
   "name": "bankbot-evals",
-  "version": "0.1.0",
-  "description": "Avaliação de um assistente bancário com IA (Banco Farol, fictício) com Promptfoo",
+  "version": "0.2.0",
+  "description": "Avaliação de um assistente bancário com IA (Banco Farol, fictício) com Promptfoo e DeepEval",
   "private": true,
   "engines": {
     "node": ">=20.20.0"
@@ -9,7 +9,12 @@
   "scripts": {
     "eval": "promptfoo eval",
     "eval:report": "promptfoo eval -o results/relatorio.html",
-    "view": "promptfoo view"
+    "eval:estabilidade": "promptfoo eval --repeat 3 --no-cache -o results/estabilidade.json && python scripts/estabilidade.py results/estabilidade.json",
+    "view": "promptfoo view",
+    "rag:recuperacao": "python -m pytest tests_rag/test_recuperacao.py -q",
+    "rag:metricas": "python -m pytest tests_rag/test_metricas_rag.py -q",
+    "calibracao:juiz": "promptfoo eval -c calibracao/promptfooconfig.yaml --no-cache -o calibracao/veredictos-juiz.json",
+    "calibracao:concordancia": "python calibracao/concordancia.py"
   },
   "devDependencies": {
     "promptfoo": "0.128.0"

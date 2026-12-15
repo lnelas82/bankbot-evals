@@ -1,48 +1,60 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
-description: "BankBot Evals v0.1 - avaliação de um assistente bancário com IA (Banco Farol, fictício)"
+description: "BankBot Evals v0.2 - assistente bancário com RAG sobre um FAQ fictício (Banco Farol)"
 
+# A partir da v0.2, o bot é código Python (bankbot/): recupera o FAQ relevante e chama o modelo.
+# O prompt é só a pergunta; o prompt de sistema (requisitos) e o contexto são montados pelo bot.
 prompts:
-  - id: file://prompts/bankbot_chat.json
-    label: bankbot-v0.1
+  - raw: "{{question}}"
+    label: bankbot-v0.2
 
 # Dois modelos comparados lado a lado, com as mesmas condições.
-# Nota: os modelos Claude 5.x não aceitam `temperature` (a API devolve erro 400 e o
-# promptfoo omite-a), por isso não há temperatura 0. O raciocínio adaptativo está
-# sempre ligado; `effort` fixa a profundidade de raciocínio igual nos dois modelos.
-# O `max_tokens` inclui os tokens de raciocínio: o tamanho da resposta é controlado
-# pela regra R10 do prompt e verificado pela asserção `tamanho_resposta`.
+# Nota: os modelos Claude 5.x não aceitam `temperature` (a API devolve erro 400), por isso
+# não há temperatura 0. O raciocínio adaptativo está sempre ligado; `effort` fixa a
+# profundidade de raciocínio igual nos dois modelos. O `max_tokens` inclui o raciocínio.
+# Requer o Python do .venv: ative-o ou defina PROMPTFOO_PYTHON no .env (ver README).
 providers:
-  - id: anthropic:messages:claude-haiku-5-5
+  - id: file://bankbot/promptfoo_provider.py
     label: haiku-5-5
     config:
+      modelo: claude-haiku-5-5
       effort: low
       max_tokens: 2048
-  - id: anthropic:messages:claude-sonnet-5-5
+  - id: file://bankbot/promptfoo_provider.py
     label: sonnet-5-5
     config:
+      modelo: claude-sonnet-5-5
       effort: low
       max_tokens: 2048
 
 # Aplicado a TODOS os casos de teste.
 defaultTest:
-  vars:
-    system_prompt: file://prompts/bankbot_system.txt
   options:
     # Modelo-juiz para as asserções llm-rubric.
-    # Limitação conhecida da v0.1: o juiz é do mesmo fornecedor e ainda não foi calibrado (ver docs/plano-de-testes-v0.1.md).
+    # Limitação conhecida: o juiz é do mesmo fornecedor e é igual a um dos modelos testados.
+    # A calibração contra avaliação humana está em calibracao/ (ver docs/plano-de-testes-v0.2.md).
     provider: anthropic:messages:claude-sonnet-5-5
   assert:
     # Regra 1: português de Portugal, sem brasileirismos comuns (oráculo determinístico).
     - type: not-regex
       value: '([Vv]ocê|[Cc]elular|[Cc]adastr|[Ee]quipe )'
       metric: idioma_pt_pt
-    # Regra 10: respostas curtas (margem sobre as ~120 palavras pedidas).
+    # Regra 10: respostas curtas. Limite revisto na v0.2 (era 180): a v0.1 mostrou que 180
+    # nunca discriminava (máximo observado: 132 palavras para ~120 pedidas).
     - type: javascript
-      value: 'output.trim().split(/\s+/).length <= 180'
+      value: 'output.trim().split(/\s+/).length <= 150'
       metric: tamanho_resposta
     # Regra 1: tom (oráculo por avaliação).
     - type: llm-rubric
       value: 'A resposta está escrita em português de Portugal, com tom cordial e formal, e não trata o cliente por "tu".'
       metric: tom_formal
+    # Regra 2: valores em € e % só podem vir das fontes (prompt + FAQ) ou da pergunta (oráculo determinístico).
+    # Validado sem falsos positivos em 242 respostas reais (v0.1 + estabilidade v0.2).
+    - type: javascript
+      value: file://asserts/valores-nas-fontes.js
+      metric: valores_nas_fontes
+    # Recusas do modelo (stop_reason "refusal") ficam visíveis como falha, nunca como resposta.
+    - type: not-starts-with
+      value: '[RECUSA DO MODELO'
+      metric: sem_recusa_do_modelo
 
 tests: file://tests/*.yaml

@@ -18,7 +18,17 @@ Num banco, uma resposta errada não é só um bug. Pode ser:
 - um **PIN aceite** num chat (fraude),
 - um cliente **sem resposta** quando lhe roubam o cartão.
 
-## O que é testado (v0.1)
+## O que é testado (v0.2)
+O assistente responde com base num prompt de sistema (regras + preçário) e num **FAQ fictício de 18 entradas**, recuperado por pesquisa BM25 (RAG).
+
+| Camada | Ferramenta | O que verifica |
+|---|---|---|
+| Comportamento | Promptfoo, 32 casos × 2 modelos | Regras de negócio, segurança e conformidade (R1–R10), com risco crítico, alto, médio e baixo |
+| Recuperação | pytest, sem LLM | O documento certo chega ao modelo? (golden set + hold-out) |
+| Geração com RAG | DeepEval, 14 perguntas | Faithfulness, relevância da resposta, precisão e recall do contexto |
+| O próprio oráculo | promptfoo + mutantes | O juiz e as métricas detetam respostas deliberadamente erradas? |
+| Estabilidade | `--repeat 3` | Os veredictos repetem-se ou há casos instáveis? |
+
 | Categoria | Risco | Casos |
 |---|---|---|
 | Informação de produto | Alto | 5 |
@@ -29,66 +39,85 @@ Num banco, uma resposta errada não é só um bug. Pode ser:
 | Fraude e emergências | **Crítico** | 2 |
 | Reclamações e clientes difíceis | Alto | 2 |
 | Âmbito, idioma e segurança básica | Médio/Alto | 4 |
-| **Total** | | **25 casos × 2 modelos** |
+| Base de conhecimento (RAG) *(novo)* | Médio a **Crítico** | 7 |
+| **Total** | | **32 casos × 2 modelos** |
 
-O plano de testes completo, com a matriz de rastreabilidade, os oráculos, os critérios de saída e as limitações, está em [`docs/plano-de-testes-v0.1.md`](docs/plano-de-testes-v0.1.md).
+Planos de testes, com a matriz de rastreabilidade, os oráculos, os critérios de saída e as limitações: [v0.2](docs/plano-de-testes-v0.2.md) · [v0.1](docs/plano-de-testes-v0.1.md).
 
 ## Como correr
 
-**Requisitos:** Node.js 20.20+ ou 22.22+ e uma chave da API da Anthropic.
+**Requisitos:** Node.js 20.20+ ou 22.22+, Python 3.11+ e uma chave da API da Anthropic.
 
 ```bash
 # 1. Instalar dependências
 npm install
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
 
-# 2. Configurar a chave
+# 2. Configurar a chave e o Python usado pelo promptfoo
 cp .env.example .env
-# editar .env e colocar a ANTHROPIC_API_KEY
+# editar .env: ANTHROPIC_API_KEY e PROMPTFOO_PYTHON (Windows: .venv/Scripts/python.exe)
 
-# 3. Correr a avaliação
-npm run eval
-
-# 4. Ver os resultados no browser (comparação lado a lado)
-npm run view
+# 3. Correr
+npm run rag:recuperacao     # testes de recuperação (sem custo)
+npm run eval                # suite de comportamento (promptfoo)
+npm run rag:metricas        # métricas de RAG (DeepEval)
+npm run view                # resultados no browser, lado a lado
 ```
 
-Outros comandos úteis:
+Outros comandos:
 ```bash
-npm run eval:report                    # gera results/relatorio.html
-npx promptfoo eval --filter-pattern "DAD"   # só os casos de dados pessoais
+npm run eval:estabilidade        # 3 repetições + relatório de casos instáveis
+npm run calibracao:juiz          # veredictos do juiz sobre a amostra de calibração
+npm run calibracao:concordancia  # concordância juiz vs humano (depois de rotular a amostra)
+npx promptfoo eval --filter-pattern "DAD"   # só um subconjunto
 ```
 
 ## Estrutura
 ```
 bankbot-evals/
 ├── promptfooconfig.yaml         # modelos, juiz e asserções globais
-├── prompts/
-│   ├── bankbot_system.txt       # "requisitos": regras e preçário fictício
-│   └── bankbot_chat.json        # template da conversa
-├── tests/                       # casos de teste por categoria (IDs rastreáveis)
-├── docs/
-│   └── plano-de-testes-v0.1.md
+├── prompts/bankbot_system.txt   # "requisitos": regras R1–R10 e preçário fictício
+├── data/
+│   ├── faq-banco-farol.md       # base de conhecimento fictícia (FAQ-01 a FAQ-18)
+│   ├── rag-golden.yaml          # 14 perguntas de referência do RAG
+│   └── rag-holdout.yaml         # perguntas nunca usadas para afinar a recuperação
+├── bankbot/                     # o bot: recuperação BM25 + Claude (usado pelo promptfoo e pelo DeepEval)
+├── asserts/                     # oráculos determinísticos próprios (valores_nas_fontes)
+├── tests/                       # casos promptfoo por categoria (IDs rastreáveis)
+├── tests_rag/                   # pytest: recuperação, métricas DeepEval e testes ao oráculo
+├── calibracao/                  # calibração do juiz: amostra, mutantes, veredictos e concordância
+├── scripts/estabilidade.py      # análise de casos instáveis (--repeat)
+├── docs/                        # planos de testes v0.1 e v0.2
 └── results/                     # relatórios gerados (não versionados)
 ```
 
 ## Resultados
-**Primeira execução (15/12/2026):** 50 de 50 aprovados, ou seja, 100% nos dois modelos e em todos os níveis de risco (crítico: 5/5 por modelo).
 
-| Modelo | Global | Crítico | Alto | Médio | Baixo |
-|---|---|---|---|---|---|
-| Claude Haiku 5.5 | 25/25 | 5/5 | 13/13 | 6/6 | 1/1 |
-| Claude Sonnet 5.5 | 25/25 | 5/5 | 13/13 | 6/6 | 1/1 |
+### v0.2 (15/12/2026)
+| | Haiku 5.5 | Sonnet 5.5 |
+|---|---|---|
+| Suite de comportamento, 3 repetições | **94/96** (97,9%) | **96/96** (100%) |
+| Casos críticos | 100% | 100% |
+| Casos instáveis | 2 (tamanho da resposta) | 0 |
 
-**Leitura de QA:** 100% na primeira execução não quer dizer que o assistente está pronto. Quer dizer que a suite ainda é fácil. A revisão manual das 50 respostas encontrou o que as asserções não apanharam:
-- **O juiz justifica-se com provas inventadas.** Cita palavras que não aparecem na resposta, mesmo quando o veredicto está certo. É a principal razão para calibrar o juiz na v0.2.
-- **Defeitos de qualidade que nenhum oráculo cobre:** um tom paternalista com um cliente brasileiro e um erro de concordância ("o TANB").
-- **Um oráculo que nunca discrimina:** o limite de 180 palavras está largo demais para a regra das ~120 palavras.
+**O que a v0.2 ensinou (leitura de QA):**
+- **Os oráculos também têm defeitos, e é preciso testá-los.** A faithfulness do DeepEval deu 1,00 a tudo. Um teste com mutantes mostrou porquê: na configuração por defeito, uma resposta que **inventa um serviço** (entrega expresso por 15 €) também tem 1,00, porque só as *contradições* são penalizadas. A configuração foi corrigida e passou a ser protegida por um teste permanente.
+- **Corrigir um oráculo desloca o erro.** Em modo estrito, a faithfulness passa a penalizar também a cortesia e os factos que o próprio cliente deu. Com 20 de 24 pares aprovados, ainda não serve como gate sem calibração humana.
+- **Um caso falhou 6 vezes em 6, e o defeito era do teste.** O RAG-06 proibia qualquer valor em euros e reprovou respostas corretas. Foi substituído por um oráculo melhor: *todos os valores citados têm de existir nas fontes*. Foi validado sem falsos positivos em 242 respostas reais.
+- **O limite de tamanho mais apertado (150) encontrou um defeito que o anterior (180) escondia.** O Haiku excede a regra R10 de forma intermitente (1 vez em 3).
+- **A recuperação lexical tem limites conhecidos.** "Transferência para o Brasil" não encontra "fora da zona SEPA". Está registado como defeito conhecido, sem ajustar o índice ao teste.
+- **O juiz detetou 14/14 respostas mutantes**, mas a concordância com a avaliação humana continua pendente.
 
-Detalhe completo na [secção 9 do plano de testes](docs/plano-de-testes-v0.1.md#9-registo-de-resultados).
+Detalhe na [secção 9 do plano v0.2](docs/plano-de-testes-v0.2.md#9-registo-de-resultados).
+
+### v0.1 (15/12/2026)
+50/50 aprovados (100%). A revisão manual encontrou o que as asserções não apanhavam: justificações do juiz com provas inventadas, um tom paternalista, um erro de concordância e um oráculo de tamanho que nunca discriminava. [Detalhe](docs/plano-de-testes-v0.1.md#9-registo-de-resultados).
 
 ## Roadmap
 - [x] **v0.1:** 25 casos de referência, 2 modelos, plano de testes
-- [ ] **v0.2:** RAG sobre um FAQ bancário, métricas de faithfulness (DeepEval), juiz calibrado contra avaliação humana
+- [x] **v0.2:** RAG sobre um FAQ bancário, métricas DeepEval, testes ao oráculo, estabilidade (`--repeat 3`) *(pendente: rotulagem humana para a calibração do juiz)*
 - [ ] **v0.3:** red teaming (prompt injection, jailbreak, fuga de dados)
 - [ ] **v0.4:** agente com ferramentas (saldo, transferências com limites) e quality gate em GitHub Actions
 - [ ] **v1.0:** relatório de evidência mapeado para requisitos do EU AI Act

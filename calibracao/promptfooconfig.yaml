@@ -1,0 +1,19 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+# Calibração do juiz: o provider `echo` devolve a resposta tal como está na amostra,
+# e o juiz (o MESMO da suite principal) avalia-a com a rubrica do caso.
+# Uso: npm run calibracao:juiz
+description: "BankBot Evals v0.2 - calibração do juiz (veredictos sobre a amostra fixa)"
+
+prompts:
+  - raw: "{{resposta}}"
+    label: amostra-calibracao
+
+providers:
+  - id: echo
+    label: amostra
+
+defaultTest:
+  options:
+    provider: anthropic:messages:claude-sonnet-5-5
+
+tests: file://casos-juiz.yaml

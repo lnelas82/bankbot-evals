@@ -1,0 +1,24 @@
+# Conjunto hold-out da recuperação: v0.2
+# Escrito ANTES de acrescentar os "Termos relacionados" ao FAQ e NUNCA usado para os afinar.
+# Serve para detetar overfitting: se a recuperação acerta no golden set mas falha aqui,
+# os termos foram ajustados às perguntas de teste e não ao vocabulário real dos clientes.
+
+- id: HLD-01
+  pergunta: "Gostaria de fechar a minha conta no vosso banco. Tem algum custo?"
+  faq_esperadas: [FAQ-04]
+
+- id: HLD-02
+  pergunta: "Vou de férias para o Japão. O meu cartão funciona lá?"
+  faq_esperadas: [FAQ-18]
+
+- id: HLD-03
+  pergunta: "Recebi um email a pedir para confirmar os meus dados num link. É do banco?"
+  faq_esperadas: [FAQ-15]
+
+- id: HLD-04
+  pergunta: "Qual é o montante máximo de uma transferência imediata?"
+  faq_esperadas: [FAQ-07]
+
+- id: HLD-05
+  pergunta: "Quanto tempo esperam para responder à minha queixa?"
+  faq_esperadas: [FAQ-12]

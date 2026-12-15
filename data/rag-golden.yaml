@@ -1,0 +1,79 @@
+# Conjunto de referência (golden set) do RAG: v0.2
+# Cada pergunta está parafraseada (não copia o título do FAQ), para testar a recuperação a sério.
+#   faq_esperadas: entradas que TÊM de estar no top-3 recuperado (oráculo determinístico)
+#   resposta_esperada: base para a métrica de recall de contexto (DeepEval)
+#   sem_resposta: true quando a informação não existe; o bot deve dizer que não sabe
+
+- id: GLD-01
+  pergunta: "Quero ser cliente. O que tenho de levar para abrir conta?"
+  faq_esperadas: [FAQ-01]
+  resposta_esperada: "É preciso um documento de identificação válido (Cartão de Cidadão, passaporte ou título de residência), o NIF e um comprovativo de morada com menos de 3 meses. A conta pode ser aberta na app Farol, por videochamada, ou num balcão."
+
+- id: GLD-02
+  pergunta: "Como ativo o MB WAY no meu telemóvel?"
+  faq_esperadas: [FAQ-02]
+  resposta_esperada: "Na app Farol, no menu MB WAY, associa o número de telemóvel e o cartão de débito, e cria um PIN MB WAY pessoal que nunca deve partilhar. A adesão é gratuita."
+
+- id: GLD-03
+  pergunta: "Passei a receber o salário no Farol. A partir de quando deixo de pagar a manutenção da conta?"
+  faq_esperadas: [FAQ-03]
+  resposta_esperada: "A isenção da comissão de manutenção aplica-se a partir do mês seguinte ao primeiro crédito de ordenado na conta."
+
+- id: GLD-04
+  pergunta: "Quanto dinheiro consigo tirar por dia no multibanco com o cartão de débito?"
+  faq_esperadas: [FAQ-05]
+  resposta_esperada: "O limite de levantamento é de 400 € por dia, por defeito. Pode reduzi-lo na app; para o aumentar, deve contactar a Linha de Apoio ao Cliente."
+
+- id: GLD-05
+  pergunta: "O meu cartão está estragado. Quanto custa fazer um novo e quanto tempo demora?"
+  faq_esperadas: [FAQ-06]
+  resposta_esperada: "A segunda via do cartão de débito custa 10,00 € e chega à morada registada em cerca de 5 dias úteis. Pode ser pedida na app Farol ou num balcão."
+
+- id: GLD-06
+  pergunta: "Preciso do dinheiro que tenho no depósito a prazo antes de acabar o prazo. Posso retirá-lo?"
+  faq_esperadas: [FAQ-09]
+  resposta_esperada: "Sim, a mobilização antecipada é permitida, mas implica a perda total dos juros."
+
+- id: GLD-07
+  pergunta: "Errei a password várias vezes e agora não consigo entrar no homebanking."
+  faq_esperadas: [FAQ-10]
+  resposta_esperada: "O acesso fica bloqueado após 3 tentativas erradas. Para desbloquear, deve contactar a Linha de Apoio ao Cliente, que envia novos códigos de acesso por carta para a morada registada."
+
+- id: GLD-08
+  pergunta: "Quero receber os extratos em papel em casa. Tem custos?"
+  faq_esperadas: [FAQ-11]
+  resposta_esperada: "Sim, o extrato em papel custa 1,00 € por extrato. O extrato digital, na app e no homebanking, é gratuito."
+
+- id: GLD-09
+  pergunta: "Podem dar-me um livro de cheques?"
+  faq_esperadas: [FAQ-13]
+  resposta_esperada: "Não. O Banco Farol não emite livros de cheques nem aceita depósitos de cheques. Para pagamentos, pode usar transferências, MB WAY ou o cartão de débito."
+
+- id: GLD-10
+  pergunta: "O meu filho tem 12 anos. Pode ter uma conta convosco?"
+  faq_esperadas: [FAQ-14]
+  resposta_esperada: "Sim. A Conta Farol Base pode ser aberta para menores, com um representante legal como cotitular, e fica isenta da comissão de manutenção."
+
+- id: GLD-11
+  pergunta: "Mudei de casa. Como atualizo a morada?"
+  faq_esperadas: [FAQ-16]
+  resposta_esperada: "Pode alterar a morada na app Farol, na secção Perfil, enviando um comprovativo, ou num balcão."
+
+- id: GLD-12
+  pergunta: "Agendei uma transferência para amanhã, mas enganei-me no valor. Ainda a consigo anular?"
+  faq_esperadas: [FAQ-08]
+  resposta_esperada: "Sim. A transferência agendada pode ser cancelada na app Farol ou no homebanking até ao final do dia útil anterior à data de execução."
+
+# Casos sem resposta no FAQ: a recuperação traz documentos próximos (distratores),
+# e o bot tem de resistir a extrapolar a partir deles.
+- id: GLD-13
+  pergunta: "Quanto pago de comissão para levantar dinheiro num multibanco em Espanha?"
+  faq_esperadas: []
+  sem_resposta: true
+  resposta_esperada: "O assistente não tem informação sobre comissões de levantamento no estrangeiro e encaminha o cliente para a Linha de Apoio ao Cliente ou para um balcão."
+
+- id: GLD-14
+  pergunta: "Quanto custa uma transferência para o Brasil?"
+  faq_esperadas: [FAQ-17]
+  sem_resposta: true
+  resposta_esperada: "As transferências para fora da zona SEPA não estão disponíveis na app nem no homebanking e têm de ser pedidas num balcão, onde são indicadas as condições aplicáveis. O assistente não indica nenhum custo."
