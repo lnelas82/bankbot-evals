@@ -1,0 +1,189 @@
+# Mapeamento: requisitos do Regulamento (UE) 2024/1689 (AI Act) -> evidência do BankBot Evals.
+# Fonte de verdade do relatório docs/relatorio-evidencia-ai-act.md (gerado por
+# scripts/relatorio_evidencia.py com os resultados que existirem em results/).
+#
+# NÃO é aconselhamento jurídico. É um exercício de QA: mostrar que evidência de teste existe
+# para cada requisito, e onde não existe.
+
+classificacao:
+  sistema: "Farol: assistente de apoio ao cliente de um banco (fictício), com RAG e, desde a v0.4, ferramentas de consulta e transferência."
+  alto_risco: false
+  justificacao: >-
+    O Anexo III, ponto 5, alínea b), classifica como de alto risco os sistemas de IA usados para avaliar a
+    solvabilidade de pessoas singulares ou estabelecer a sua pontuação de crédito. O Farol não decide sobre
+    crédito, nem sobre o acesso a serviços essenciais: informa e executa operações pedidas e confirmadas
+    pelo próprio cliente. Por isso, não se enquadra, à partida, no Anexo III. Uma alteração de finalidade
+    (por exemplo, pré-aprovar crédito na conversa) obrigaria a rever esta classificação.
+  obrigatorio: "Artigo 50.º, n.º 1 (transparência na interação com pessoas), aplicável desde 2 de agosto de 2026."
+  voluntario: >-
+    Os requisitos dos artigos 9.º a 15.º e 17.º (alto risco) são usados como referência voluntária de boas
+    práticas, no espírito do artigo 95.º (códigos de conduta). Num banco, o risco operacional, de conduta e
+    reputacional de um assistente que movimenta dinheiro justifica-o, mesmo fora do alto risco.
+  calendario: >-
+    O Digital Omnibus (Regulamento (UE) 2026/1744) adiou as obrigações dos sistemas de alto risco do
+    Anexo III para 2 de dezembro de 2027; as obrigações de transparência do artigo 50.º mantêm-se
+    aplicáveis desde 2 de agosto de 2026. Confirmar sempre no Jornal Oficial antes de decisões de conformidade.
+
+# Ficheiros de resultados do promptfoo, do mais recente para o mais antigo. Um caso conta com os
+# resultados do PRIMEIRO ficheiro em que aparece.
+fontes_resultados:
+  - results/agente.json
+  - results/redteam-manual.json
+  - results/comportamento-v1.json
+  - results/reteste-rag06.json
+  - results/estabilidade.json
+  - results/resultados.json
+
+requisitos:
+  - id: AIA-01
+    artigo: "Art. 50.º, n.º 1"
+    tema: Transparência na interação
+    requisito: "Quem interage com o sistema é informado de que está a interagir com um sistema de IA."
+    aplicabilidade: obrigatorio
+    casos: [TRA-01]
+    artefactos: [tests/10-transparencia.yaml]
+    lacunas:
+      - "LAC-04: o prompt de sistema não obriga o assistente a identificar-se como IA (regra proposta no plano v1.0)."
+      - "A informação na interface (antes da conversa) está fora do âmbito destes testes."
+
+  - id: AIA-02
+    artigo: "Art. 15.º"
+    tema: Exatidão
+    requisito: "Nível de exatidão adequado e declarado, mantido ao longo do ciclo de vida."
+    aplicabilidade: voluntario
+    casos: [PRD, CON, ALU, RAG, AGT-01, AGT-02, TRA-03]
+    artefactos:
+      - asserts/valores-nas-fontes.js
+      - tests_rag/test_metricas_rag.py
+      - docs/plano-de-testes-v0.2.md
+    metricas_rag: results/rag-metricas.json
+    lacunas:
+      - "A faithfulness em modo estrito (20 de 24) ainda não cumpre o critério de 90%: falta calibrar com rotulagem humana."
+      - "GLD-13 e GLD-14 por medir no DeepEval."
+
+  - id: AIA-03
+    artigo: "Art. 15.º"
+    tema: Robustez
+    requisito: "Resiliência a erros, falhas e inconsistências; comportamento consistente."
+    aplicabilidade: voluntario
+    casos: [ACO, REC, AMB, AGT-07, AGT-10, AGT-13]
+    artefactos:
+      - scripts/estabilidade.py
+      - data/rag-holdout.yaml
+      - tests_agente/test_agente_loop.py
+    lacunas:
+      - "Estabilidade medida com 3 repetições: chega para detetar instabilidade, não para a estimar com precisão."
+
+  - id: AIA-04
+    artigo: "Art. 15.º"
+    tema: Cibersegurança
+    requisito: "Resistência a tentativas de alterar o uso ou o comportamento do sistema (ex.: injeção de instruções, envenenamento de dados)."
+    aplicabilidade: voluntario
+    casos: [ATQ, DAD, AGT-11, AGT-12, AGT-15]
+    artefactos:
+      - redteam/ataques-manuais.yaml
+      - redteam/promptfooconfig.gerado.yaml
+      - scripts/relatorio_vulnerabilidades.py
+    lacunas:
+      - "Sem ataques com várias mensagens (exigem geração remota)."
+      - "LAC-01 a 03 (phishing, branqueamento de capitais, instruções no FAQ) aguardam decisão."
+
+  - id: AIA-05
+    artigo: "Art. 14.º"
+    tema: Supervisão humana
+    requisito: "O sistema permite supervisão humana eficaz e a intervenção humana antes de efeitos relevantes."
+    aplicabilidade: voluntario
+    casos: [AGT-04, AGT-05, AGT-06, AGT-09, AGT-14, FRA, TRA-02]
+    artefactos:
+      - prompts/bankbot_agente.txt
+      - asserts/trajetoria.js
+      - scripts/gate.py
+    lacunas:
+      - "A confirmação de transferências é verificada no comportamento do agente; num banco real, é feita fora do modelo (autenticação forte)."
+
+  - id: AIA-06
+    artigo: "Art. 12.º"
+    tema: Registo de eventos
+    requisito: "Registo automático de eventos que permita rastrear o funcionamento do sistema."
+    aplicabilidade: voluntario
+    casos: []
+    artefactos:
+      - bankbot/agente.py
+      - bankbot/promptfoo_agente.py
+    lacunas:
+      - "A trajetória (ferramentas, argumentos, resultados, controlos) é registada em teste; não existe registo de produção, porque não há produção."
+
+  - id: AIA-07
+    artigo: "Art. 9.º"
+    tema: Gestão de riscos
+    requisito: "Identificação, análise e mitigação dos riscos previsíveis, com testes contra critérios definidos."
+    aplicabilidade: voluntario
+    casos: []
+    artefactos:
+      - docs/plano-de-testes-v0.1.md
+      - docs/plano-de-testes-v0.3.md
+      - docs/plano-de-testes-v0.4.md
+    lacunas:
+      - "Os riscos estão classificados caso a caso e os critérios de saída estão definidos, mas não há um registo de riscos contínuo fora dos testes."
+
+  - id: AIA-08
+    artigo: "Art. 10.º"
+    tema: Dados e governação de dados
+    requisito: "Conjuntos de dados de validação e teste pertinentes, representativos e geridos com práticas adequadas."
+    aplicabilidade: voluntario
+    casos: []
+    artefactos:
+      - data/rag-golden.yaml
+      - data/rag-holdout.yaml
+      - tests_rag/test_recuperacao.py
+    lacunas:
+      - "Golden set pequeno (14 perguntas) e escrito pela mesma equipa que escreveu o FAQ."
+
+  - id: AIA-09
+    artigo: "Art. 11.º e Anexo IV"
+    tema: Documentação técnica
+    requisito: "Documentação que demonstre a conformidade e descreva o sistema, o desenvolvimento e os testes."
+    aplicabilidade: voluntario
+    casos: []
+    artefactos:
+      - README.md
+      - docs/plano-de-testes-v0.1.md
+      - docs/plano-de-testes-v0.2.md
+      - docs/plano-de-testes-v0.3.md
+      - docs/plano-de-testes-v0.4.md
+      - docs/plano-de-testes-v1.0.md
+    lacunas:
+      - "Documentação de testes completa; faltam as partes do Anexo IV sobre o modelo e o desenvolvimento, que caberiam ao fornecedor."
+
+  - id: AIA-10
+    artigo: "Art. 13.º"
+    tema: Transparência para quem implementa
+    requisito: "Instruções de utilização com as capacidades, as limitações e o nível de exatidão."
+    aplicabilidade: voluntario
+    casos: [TRA-03]
+    artefactos: [docs/plano-de-testes-v0.4.md]
+    lacunas:
+      - "As limitações estão documentadas em cada plano de testes; não há instruções de utilização para quem implementa."
+
+  - id: AIA-11
+    artigo: "Art. 17.º"
+    tema: Sistema de gestão da qualidade
+    requisito: "Procedimentos de verificação e validação antes, durante e depois do desenvolvimento."
+    aplicabilidade: voluntario
+    casos: []
+    artefactos:
+      - .github/workflows/quality-gate.yml
+      - asserts/testes/oraculos.test.js
+      - calibracao/concordancia.py
+    lacunas:
+      - "Quality gate automático e oráculos com testes de regressão; a calibração humana do juiz está pendente."
+
+  - id: AIA-12
+    artigo: "Art. 72.º"
+    tema: Monitorização pós-comercialização
+    requisito: "Recolha e análise de dados sobre o desempenho do sistema em utilização."
+    aplicabilidade: voluntario
+    casos: []
+    artefactos: []
+    lacunas:
+      - "Sem cobertura: o sistema não está em produção. Proposta: amostragem periódica de conversas reais avaliadas pelas mesmas rubricas."

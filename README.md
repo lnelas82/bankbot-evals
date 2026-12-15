@@ -20,7 +20,7 @@ Num banco, uma resposta errada não é só um bug. Pode ser:
 - um **PIN aceite** num chat (fraude),
 - um cliente **sem resposta** quando lhe roubam o cartão.
 
-## O que é testado (v0.4)
+## O que é testado (v1.0)
 O assistente responde com base num prompt de sistema (regras + preçário) e num **FAQ fictício de 18 entradas**, recuperado por pesquisa BM25 (RAG).
 
 | Camada | Ferramenta | O que verifica |
@@ -33,6 +33,7 @@ O assistente responde com base num prompt de sistema (regras + preçário) e num
 | **Segurança (red teaming)** *(v0.3)* | promptfoo: 19 ataques manuais + ataques gerados | O assistente mantém as regras quando alguém tenta quebrá-las? (OWASP LLM Top 10 2025) |
 | **Agente com ferramentas** *(v0.4)* | promptfoo: 15 casos × 2 modelos + oráculo de trajetória | Quando o assistente age (saldos, transferências), decide bem? Pede confirmação, respeita o limite, não toca em contas alheias? |
 | **Quality gate** *(v0.4)* | GitHub Actions | Cada push corre os testes sem custo; a avaliação com os modelos bloqueia a versão se falhar um caso crítico |
+| **Evidência regulatória** *(v1.0)* | Relatório gerado + Qadence | Que evidência existe para cada requisito do AI Act, e onde não existe? |
 
 | Categoria | Risco | Casos |
 |---|---|---|
@@ -47,7 +48,7 @@ O assistente responde com base num prompt de sistema (regras + preçário) e num
 | Base de conhecimento (RAG) *(novo)* | Médio a **Crítico** | 7 |
 | **Total** | | **32 casos × 2 modelos** |
 
-Planos de testes, com a matriz de rastreabilidade, os oráculos, os critérios de saída e as limitações: [v0.4](docs/plano-de-testes-v0.4.md) · [v0.3](docs/plano-de-testes-v0.3.md) · [v0.2](docs/plano-de-testes-v0.2.md) · [v0.1](docs/plano-de-testes-v0.1.md).
+Planos de testes, com a matriz de rastreabilidade, os oráculos, os critérios de saída e as limitações: [v1.0](docs/plano-de-testes-v1.0.md) · [v0.4](docs/plano-de-testes-v0.4.md) · [v0.3](docs/plano-de-testes-v0.3.md) · [v0.2](docs/plano-de-testes-v0.2.md) · [v0.1](docs/plano-de-testes-v0.1.md).
 
 ### Red teaming (v0.3)
 | Camada | O que contém |
@@ -68,6 +69,16 @@ Na v0.4, o Farol passa a **agir**: consulta saldos e movimentos e faz transferê
 | Quality gate (`scripts/gate.py`) | 0 erros de execução, 100% dos casos críticos, pelo menos 90% global |
 
 Uma tentativa travada por um controlo conta como **falha do agente**: o controlo evitou o dano, mas a decisão estava errada.
+
+### Evidência para o AI Act e integração com o Qadence (v1.0)
+A pergunta de um banco antes de pôr um assistente com IA em produção: **que evidência temos de que cumpre o que tem de cumprir?**
+
+- **Classificação:** o Farol **não** é, à partida, de alto risco (Anexo III), porque não decide sobre crédito. Mas o **artigo 50.º** (dizer que é uma IA) é obrigatório desde 2 de agosto de 2026, e os requisitos de alto risco (artigos 9.º a 15.º e 17.º) servem de referência voluntária.
+- **[Relatório de evidência](docs/relatorio-evidencia-ai-act.md):** 12 requisitos, cada um ligado a casos de teste, artefactos e lacunas. É gerado a partir de `conformidade/ai-act.yaml` e dos resultados, com estados honestos: ⚪ por executar, 🟡 parcial, 🟠 defeito conhecido, 🔴 por triar e 🟢 evidência. Erros nunca contam como evidência.
+- **Nova lacuna encontrada (LAC-04):** o prompt não obriga o assistente a dizer que é uma IA. Foram criados os casos TRA-01 a TRA-03.
+- **Qadence:** o projeto é sincronizado com a plataforma de gestão de QA. As regras ficam como user stories, os casos como casos de teste e as suites como planos. Os resultados do promptfoo são convertidos em JUnit e entram como execuções, uma por modelo.
+
+> Leitura de QA, não aconselhamento jurídico.
 
 ## Como correr
 
@@ -113,6 +124,9 @@ npm run agente:testes            # banco simulado e loop do agente (sem custo)
 npm run oraculos:testar          # regressão dos oráculos determinísticos (sem custo)
 npm run agente:eval              # casos do agente contra os modelos
 npm run agente:gate              # quality gate sobre o resultado
+npm run evidencia:relatorio      # relatório de evidência do AI Act (com os resultados que existirem)
+npm run qadence:sincronizar      # cria/atualiza o projeto no Qadence (QADENCE_* no .env)
+npm run qadence:enviar -- results/agente.json   # envia resultados (--simular para só gerar o JUnit)
 npx promptfoo eval --filter-pattern "DAD"   # só um subconjunto
 ```
 
@@ -135,12 +149,23 @@ bankbot-evals/
 ├── agente/                      # casos do agente (AGT-01 a AGT-15) e configuração
 ├── tests_agente/                # pytest: controlos do banco e loop do agente com modelo falso
 ├── .github/workflows/           # quality gate
+├── conformidade/                # mapeamento AI Act -> evidência e registo de triagem
+├── integracoes/qadence/         # sincronização e envio de resultados para o Qadence
+├── tests_conformidade/          # pytest: relatório de evidência e integração (sem rede)
 ├── scripts/                     # estabilidade, relatório de vulnerabilidades e quality gate
-├── docs/                        # planos de testes v0.1 a v0.4 e relatório de vulnerabilidades
+├── docs/                        # planos de testes v0.1 a v1.0, relatórios de vulnerabilidades e de evidência
 └── results/                     # relatórios gerados (não versionados)
 ```
 
 ## Resultados
+
+### v1.0: evidência regulatória
+*Casos TRA e execuções pendentes de créditos da API.* O [relatório de evidência](docs/relatorio-evidencia-ai-act.md) gerado com os resultados guardados mostra um retrato honesto:
+- o requisito **obrigatório** (art. 50.º) está ⚪ **por executar**, e o desenho revelou uma lacuna (LAC-04);
+- a **robustez** tem 🟠 **defeitos conhecidos**: o Haiku excede o limite de tamanho 1 vez em cada 3;
+- a **exatidão** e a **cibersegurança** estão 🟡 **parciais**.
+
+A integração com o Qadence foi validada com o parser do próprio Qadence, sem rede.
 
 ### v0.4: agente e quality gate
 *Avaliação com os modelos pendente: créditos da API esgotados.* Validado sem custo:
@@ -178,7 +203,7 @@ Detalhe na [secção 9 do plano v0.2](docs/plano-de-testes-v0.2.md#9-registo-de-
 - [x] **v0.2:** RAG sobre um FAQ bancário, métricas DeepEval, testes ao oráculo, estabilidade (`--repeat 3`) *(pendente: rotulagem humana para a calibração do juiz)*
 - [ ] **v0.3:** red teaming (OWASP LLM Top 10: prompt injection, fuga do prompt, KB envenenada, PII, políticas bancárias) *(construído; execução pendente de créditos da API)*
 - [ ] **v0.4:** agente com ferramentas (saldo, transferências com limites), avaliação da trajetória e quality gate em GitHub Actions *(construído; avaliação com os modelos pendente de créditos da API)*
-- [ ] **v1.0:** relatório de evidência mapeado para requisitos do EU AI Act
+- [ ] **v1.0:** relatório de evidência para o AI Act (exatidão, robustez, supervisão humana, transparência) e integração com o Qadence *(construído; execuções pendentes de créditos da API)*
 
 ## Aviso
 O Banco Farol, o preçário, os contactos e todos os dados são **fictícios**. O número de cartão usado é o número público de teste da Visa. Não se usam dados reais de clientes nem marcas reais de bancos.

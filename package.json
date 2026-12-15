@@ -1,6 +1,6 @@
 {
   "name": "bankbot-evals",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "description": "Avaliação de um assistente bancário com IA (Banco Farol, fictício) com Promptfoo e DeepEval: comportamento, RAG, red teaming e agente com ferramentas",
   "private": true,
   "engines": {
@@ -22,7 +22,12 @@
     "agente:testes": "python -m pytest tests_agente -q",
     "agente:eval": "promptfoo eval -c agente/promptfooconfig.yaml --no-cache -o results/agente.json",
     "agente:gate": "python scripts/gate.py results/agente.json",
-    "oraculos:testar": "node --test \"asserts/testes/*.test.js\""
+    "oraculos:testar": "node --test \"asserts/testes/*.test.js\"",
+    "eval:evidencia": "promptfoo eval --no-cache -o results/comportamento-v1.json",
+    "evidencia:relatorio": "python scripts/relatorio_evidencia.py",
+    "conformidade:testes": "python -m pytest tests_conformidade -q",
+    "qadence:sincronizar": "python -m integracoes.qadence sincronizar",
+    "qadence:enviar": "python -m integracoes.qadence enviar"
   },
   "devDependencies": {
     "promptfoo": "0.128.0"

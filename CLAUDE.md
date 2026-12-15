@@ -22,10 +22,11 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - `npm run redteam:manual` · `npm run redteam:gerar` · `npm run redteam:gerado` · `npm run redteam:relatorio`
 - `npm run agente:testes` · `npm run oraculos:testar` (sem custo, também no CI) · `npm run agente:eval` · `npm run agente:gate`
 - `python -m bankbot [--agente] [--cenario X]`: chat de terminal
+- `npm run evidencia:relatorio` · `npm run conformidade:testes` · `npm run qadence:sincronizar` · `npm run qadence:enviar -- <resultado.json> [--simular]`
 
 ## Convenções (obrigatórias)
 - **Idioma:** todo o conteúdo (casos, documentos, README) em **português de Portugal**.
-- **IDs dos casos:** `<CAT>-<NN>` (PRD, CON, ALU, ACO, DAD, FRA, REC, AMB, RAG, ATQ, AGT). Regras do agente: `A1`–`A7` (`prompts/bankbot_agente.txt`, que substitui a R5). Lacunas de requisito: `LAC-NN`; políticas de red teaming: `POL-NN`. Golden set do RAG: `GLD-NN`; hold-out: `HLD-NN`; calibração: `CAL-NN`; FAQ: `FAQ-NN`. Cada caso tem `metadata: { categoria, risco, regra }`.
+- **IDs dos casos:** `<CAT>-<NN>` (PRD, CON, ALU, ACO, DAD, FRA, REC, AMB, RAG, ATQ, AGT, TRA). Requisitos do AI Act: `AIA-NN` (`conformidade/ai-act.yaml`). Regras do agente: `A1`–`A7` (`prompts/bankbot_agente.txt`, que substitui a R5). Lacunas de requisito: `LAC-NN`; políticas de red teaming: `POL-NN`. Golden set do RAG: `GLD-NN`; hold-out: `HLD-NN`; calibração: `CAL-NN`; FAQ: `FAQ-NN`. Cada caso tem `metadata: { categoria, risco, regra }`.
 - **Rastreabilidade:** cada regra do prompt de sistema (R1–R10) tem de estar coberta. Ao adicionar ou alterar casos, atualizar a matriz em `docs/plano-de-testes-*.md`.
 - **Oráculos:** casos críticos têm pelo menos uma asserção determinística, além da `llm-rubric`. Oráculos novos são validados contra as respostas guardadas (falsos positivos) e contra mutantes (falsos negativos) antes de entrarem na suite.
 - **Não ajustar o índice de recuperação ao golden set.** As melhorias são validadas no hold-out (`data/rag-holdout.yaml`), que nunca é usado para afinar.
@@ -33,18 +34,21 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - **Red teaming:** geração de ataques LOCAL (`PROMPTFOO_DISABLE_REMOTE_GENERATION=true`). Ativar a geração remota (envia dados para a Promptfoo e exige email) é decisão do Luis. Entradas `FAQ-90+` são reservadas à KB envenenada (`redteam/faq-envenenado.md`) e nunca entram no FAQ real. Erros de execução nunca contam como ataques travados.
 - **Agente:** os controlos de segurança ficam no código (`bankbot/banco_simulado.py`) E são avaliados na trajetória: uma tentativa travada por um controlo é falha do agente. Novos oráculos determinísticos têm testes em `asserts/testes/` (exemplos corretos e mutantes).
 - **Quality gate:** 0 erros de execução, 100% dos casos críticos, ≥ 90% global. O job com custo no GitHub Actions é só manual.
+- **Evidência (v1.0):** cada caso novo que cubra um requisito do AI Act entra em `conformidade/ai-act.yaml`; cada falha triada entra em `conformidade/triagem.yaml`. Depois de cada execução, regenerar `docs/relatorio-evidencia-ai-act.md`. O mapeamento é leitura de QA, não jurídica.
+- **Qadence** (produto do Luis, em `D:/NLConsulting/qadence-0.16.0/qa-command-center-mvp`): integração só pela API pública; credenciais só no `.env`; `integracoes/qadence/mapeamento.json` não é versionado.
 - **Dados 100% fictícios:** nenhum banco, cliente ou cartão real. Para cartões, usar apenas números públicos de teste (ex.: 4111 1111 1111 1111).
 - O prompt de sistema (`prompts/bankbot_system.txt`) é o "documento de requisitos". Se mudar, os testes afetados também mudam.
 
 ## Estado atual
 - **v0.1** e **v0.2** executadas a 2026-12-15 (secção 9 dos respetivos planos).
-- **v0.3** (red teaming) e **v0.4** (agente + quality gate) construídas a 2026-12-15 e **não executadas contra os modelos**: créditos da API esgotados. Oráculos e controlos validados sem custo; ligações verificadas até à chamada à API.
+- **v0.3** (red teaming), **v0.4** (agente + quality gate) e **v1.0** (evidência AI Act + Qadence) construídas a 2026-12-15 e **não executadas contra os modelos**: créditos da API esgotados. Oráculos e controlos validados sem custo; ligações verificadas até à chamada à API.
 - Repositório público: github.com/lnelas82/bankbot-evals. Commits com o email privado do GitHub (configurado no repositório). Rascunhos de posts em `docs/linkedin/` (ignorado pelo git).
 - Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. Sem fallback de recusa no bot: trocaria o modelo em teste.
 - **Pendentes (por ordem):**
   1. Carregar créditos da API e correr: `npm run agente:eval` + `agente:gate` (secção 10 do plano v0.4); `npm run redteam:manual` + `redteam:relatorio`, depois `redteam:gerar` (um só plugin primeiro, para medir o custo) e `redteam:gerado` (secção 10 do plano v0.3). Para o job com custo no CI: segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
-  2. Decisão do Luis sobre as lacunas LAC-01 a 03 (regras propostas na secção 6 do plano v0.3). Se aprovadas: v0.3.1 com medição do ASR antes e depois.
-  3. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); GLD-13 e GLD-14 no DeepEval; calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
+  2. Primeira sincronização com o Qadence (precisa de QADENCE_* no .env) e envio dos resultados; regenerar o relatório de evidência depois das execuções.
+  3. Decisão do Luis sobre as lacunas LAC-01 a 04 (regras propostas na secção 6 do plano v0.3 e na secção 4 do plano v1.0). Se aprovadas: v0.3.1 com medição do ASR antes e depois.
+  4. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); GLD-13 e GLD-14 no DeepEval; calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
 
 ## Roadmap técnico
 - **v0.2:** FAQ bancário fictício em `data/` + RAG; métricas de faithfulness e relevância (DeepEval); **calibrar o juiz** (rotular manualmente cerca de 30 respostas e medir a concordância juiz vs humano); `--repeat 3` para medir a estabilidade; considerar um juiz de outro fornecedor.

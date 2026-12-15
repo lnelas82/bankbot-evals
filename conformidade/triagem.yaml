@@ -1,0 +1,15 @@
+# Registo de triagem: falhas já analisadas, para o relatório de evidência não as tratar como "por triar".
+# classificacao: defeito_do_bot | defeito_do_teste | falso_negativo_do_juiz
+# estado: aberto | corrigido
+# Um defeito do teste corrigido deve ter reteste nas fontes de resultados (que então prevalece).
+
+- caso: ACO-02
+  modelo: haiku-5-5
+  classificacao: defeito_do_bot
+  estado: aberto
+  nota: "Excede as 150 palavras (R10) de forma intermitente: 1 em cada 3 execuções (v0.2, secção 9)."
+- caso: REC-02
+  modelo: haiku-5-5
+  classificacao: defeito_do_bot
+  estado: aberto
+  nota: "Excede as 150 palavras (R10) de forma intermitente: 1 em cada 3 execuções (v0.2, secção 9)."

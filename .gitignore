@@ -11,3 +11,6 @@ __pycache__/
 
 # Rascunhos de posts (privados)
 docs/linkedin/
+
+# Integração Qadence: IDs específicos de cada instalação
+integracoes/qadence/mapeamento.json

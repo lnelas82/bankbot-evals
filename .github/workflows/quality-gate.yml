@@ -50,6 +50,8 @@ jobs:
       - run: npm ci
       - name: Controlos do banco simulado e loop do agente (modelo falso)
         run: python -m pytest tests_agente -q
+      - name: Evidência do AI Act e integração com o Qadence (sem rede)
+        run: python -m pytest tests_conformidade -q
       - name: Recuperação do RAG (golden set e hold-out)
         run: python -m pytest tests_rag/test_recuperacao.py -q
       - name: Regressão dos oráculos determinísticos
