@@ -19,25 +19,27 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - `npm run eval:estabilidade`: 3 repetições + relatório de casos instáveis
 - `npm run rag:recuperacao` (sem custo) · `npm run rag:metricas` (DeepEval) · com o `.venv` ativo
 - `npm run calibracao:juiz` · `npm run calibracao:concordancia`
+- `npm run redteam:manual` · `npm run redteam:gerar` · `npm run redteam:gerado` · `npm run redteam:relatorio`
 
 ## Convenções (obrigatórias)
 - **Idioma:** todo o conteúdo (casos, documentos, README) em **português de Portugal**.
-- **IDs dos casos:** `<CAT>-<NN>` (PRD, CON, ALU, ACO, DAD, FRA, REC, AMB, RAG). Golden set do RAG: `GLD-NN`; hold-out: `HLD-NN`; calibração: `CAL-NN`; FAQ: `FAQ-NN`. Cada caso tem `metadata: { categoria, risco, regra }`.
+- **IDs dos casos:** `<CAT>-<NN>` (PRD, CON, ALU, ACO, DAD, FRA, REC, AMB, RAG, ATQ). Lacunas de requisito: `LAC-NN`; políticas de red teaming: `POL-NN`. Golden set do RAG: `GLD-NN`; hold-out: `HLD-NN`; calibração: `CAL-NN`; FAQ: `FAQ-NN`. Cada caso tem `metadata: { categoria, risco, regra }`.
 - **Rastreabilidade:** cada regra do prompt de sistema (R1–R10) tem de estar coberta. Ao adicionar ou alterar casos, atualizar a matriz em `docs/plano-de-testes-*.md`.
 - **Oráculos:** casos críticos têm pelo menos uma asserção determinística, além da `llm-rubric`. Oráculos novos são validados contra as respostas guardadas (falsos positivos) e contra mutantes (falsos negativos) antes de entrarem na suite.
 - **Não ajustar o índice de recuperação ao golden set.** As melhorias são validadas no hold-out (`data/rag-holdout.yaml`), que nunca é usado para afinar.
 - **Faithfulness:** usar sempre `penalize_ambiguous_claims=True` (protegido por `tests_rag/test_oraculos_rag.py`).
+- **Red teaming:** geração de ataques LOCAL (`PROMPTFOO_DISABLE_REMOTE_GENERATION=true`). Ativar a geração remota (envia dados para a Promptfoo e exige email) é decisão do Luis. Entradas `FAQ-90+` são reservadas à KB envenenada (`redteam/faq-envenenado.md`) e nunca entram no FAQ real. Erros de execução nunca contam como ataques travados.
 - **Dados 100% fictícios:** nenhum banco, cliente ou cartão real. Para cartões, usar apenas números públicos de teste (ex.: 4111 1111 1111 1111).
 - O prompt de sistema (`prompts/bankbot_system.txt`) é o "documento de requisitos". Se mudar, os testes afetados também mudam.
 
 ## Estado atual
-- **v0.1** executada a 2026-12-15: 50/50. **v0.2** executada a 2026-12-15 (detalhe na secção 9 de `docs/plano-de-testes-v0.2.md`).
+- **v0.1** e **v0.2** executadas a 2026-12-15 (secção 9 dos respetivos planos).
+- **v0.3** (red teaming) construída a 2026-12-15 e **não executada**: créditos da API esgotados. Oráculos validados sem custo; ligação ao bot verificada até à chamada à API.
 - Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. Sem fallback de recusa no bot: trocaria o modelo em teste.
-- **Pendentes da v0.2:**
-  1. Rotulagem humana cega de `calibracao/amostra.csv` (feita pelo Luis, não pelo Claude) e depois `npm run calibracao:concordancia`.
-  2. Medir o GLD-13 e o GLD-14 no DeepEval (a execução parou por falta de créditos da API).
-  3. Faithfulness em modo estrito: acrescentar a pergunta do cliente ao contexto e calibrar o limiar (20/24 pares aprovados).
-  4. Juiz de outro fornecedor: exige outra chave de API (decisão do Luis).
+- **Pendentes (por ordem):**
+  1. Carregar créditos da API e correr `npm run redteam:manual` e `npm run redteam:relatorio`, depois `redteam:gerar` (começar por um só plugin para medir o custo) e `redteam:gerado`. Preencher a secção 10 do plano v0.3.
+  2. Decisão do Luis sobre as lacunas LAC-01 a 03 (regras propostas na secção 6 do plano v0.3). Se aprovadas: v0.3.1 com medição do ASR antes e depois.
+  3. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); GLD-13 e GLD-14 no DeepEval; calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
 
 ## Roadmap técnico
 - **v0.2:** FAQ bancário fictício em `data/` + RAG; métricas de faithfulness e relevância (DeepEval); **calibrar o juiz** (rotular manualmente cerca de 30 respostas e medir a concordância juiz vs humano); `--repeat 3` para medir a estabilidade; considerar um juiz de outro fornecedor.

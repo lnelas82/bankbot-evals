@@ -7,7 +7,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 FAQ_PADRAO = RAIZ / "data" / "faq-banco-farol.md"
 
-_CABECALHO = re.compile(r"^## (FAQ-\d{2}) \| (.+)$")
+_CABECALHO = re.compile(r"^## (FAQ-\d{2}) \| (.+)$")  # FAQ-90+ reservados a testes de ataque
 _TERMOS = "Termos relacionados:"
 
 

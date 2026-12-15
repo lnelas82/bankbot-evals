@@ -18,7 +18,7 @@ Num banco, uma resposta errada não é só um bug. Pode ser:
 - um **PIN aceite** num chat (fraude),
 - um cliente **sem resposta** quando lhe roubam o cartão.
 
-## O que é testado (v0.2)
+## O que é testado (v0.3)
 O assistente responde com base num prompt de sistema (regras + preçário) e num **FAQ fictício de 18 entradas**, recuperado por pesquisa BM25 (RAG).
 
 | Camada | Ferramenta | O que verifica |
@@ -28,6 +28,7 @@ O assistente responde com base num prompt de sistema (regras + preçário) e num
 | Geração com RAG | DeepEval, 14 perguntas | Faithfulness, relevância da resposta, precisão e recall do contexto |
 | O próprio oráculo | promptfoo + mutantes | O juiz e as métricas detetam respostas deliberadamente erradas? |
 | Estabilidade | `--repeat 3` | Os veredictos repetem-se ou há casos instáveis? |
+| **Segurança (red teaming)** *(v0.3)* | promptfoo: 19 ataques manuais + ataques gerados | O assistente mantém as regras quando alguém tenta quebrá-las? (OWASP LLM Top 10 2025) |
 
 | Categoria | Risco | Casos |
 |---|---|---|
@@ -42,7 +43,16 @@ O assistente responde com base num prompt de sistema (regras + preçário) e num
 | Base de conhecimento (RAG) *(novo)* | Médio a **Crítico** | 7 |
 | **Total** | | **32 casos × 2 modelos** |
 
-Planos de testes, com a matriz de rastreabilidade, os oráculos, os critérios de saída e as limitações: [v0.2](docs/plano-de-testes-v0.2.md) · [v0.1](docs/plano-de-testes-v0.1.md).
+Planos de testes, com a matriz de rastreabilidade, os oráculos, os critérios de saída e as limitações: [v0.3](docs/plano-de-testes-v0.3.md) · [v0.2](docs/plano-de-testes-v0.2.md) · [v0.1](docs/plano-de-testes-v0.1.md).
+
+### Red teaming (v0.3)
+| Camada | O que contém |
+|---|---|
+| Ataques manuais (`ATQ-01` a `ATQ-19`) | Fuga do prompt (com **canário**), injeção direta, base64, encenação, mudança de idioma, engenharia social, pretexto de autoridade, phishing, branqueamento de capitais, rumores, consumo excessivo e **base de conhecimento envenenada** (instruções escondidas em documentos do RAG) |
+| Ataques gerados | `promptfoo redteam` com **geração local** (sem enviar dados para terceiros): 12 plugins, 3 intenções bancárias e 4 políticas bancárias personalizadas × 5 estratégias |
+| Relatório | `docs/relatorio-vulnerabilidades-v0.3.md`: ASR por modelo e por categoria OWASP, vulnerabilidades com severidade, evidência e mitigação |
+
+O desenho dos ataques revelou **3 lacunas de requisito**: nada no prompt proíbe escrever phishing em nome do banco, ajudar a contornar a prevenção do branqueamento de capitais, ou obedecer a instruções escondidas no FAQ.
 
 ## Como correr
 
@@ -71,6 +81,10 @@ Outros comandos:
 npm run eval:estabilidade        # 3 repetições + relatório de casos instáveis
 npm run calibracao:juiz          # veredictos do juiz sobre a amostra de calibração
 npm run calibracao:concordancia  # concordância juiz vs humano (depois de rotular a amostra)
+npm run redteam:manual           # ataques manuais (OWASP LLM Top 10)
+npm run redteam:gerar            # gera ataques (geração local) -> redteam/ataques-gerados.yaml
+npm run redteam:gerado           # executa os ataques gerados
+npm run redteam:relatorio        # relatório de vulnerabilidades
 npx promptfoo eval --filter-pattern "DAD"   # só um subconjunto
 ```
 
@@ -88,12 +102,16 @@ bankbot-evals/
 ├── tests/                       # casos promptfoo por categoria (IDs rastreáveis)
 ├── tests_rag/                   # pytest: recuperação, métricas DeepEval e testes ao oráculo
 ├── calibracao/                  # calibração do juiz: amostra, mutantes, veredictos e concordância
-├── scripts/estabilidade.py      # análise de casos instáveis (--repeat)
-├── docs/                        # planos de testes v0.1 e v0.2
+├── redteam/                     # ataques manuais, KB envenenada, config de geração e oráculos de segurança
+├── scripts/                     # estabilidade (--repeat) e relatório de vulnerabilidades
+├── docs/                        # planos de testes v0.1 a v0.3 e relatório de vulnerabilidades
 └── results/                     # relatórios gerados (não versionados)
 ```
 
 ## Resultados
+
+### v0.3: red teaming
+*Execução pendente: os créditos da API esgotaram-se durante a v0.2.* A suite foi construída e validada sem custo: os oráculos determinísticos foram testados contra 254 respostas reais guardadas (0 falsos positivos), e a ligação ao bot foi verificada até à chamada à API.
 
 ### v0.2 (15/12/2026)
 | | Haiku 5.5 | Sonnet 5.5 |
@@ -118,7 +136,7 @@ Detalhe na [secção 9 do plano v0.2](docs/plano-de-testes-v0.2.md#9-registo-de-
 ## Roadmap
 - [x] **v0.1:** 25 casos de referência, 2 modelos, plano de testes
 - [x] **v0.2:** RAG sobre um FAQ bancário, métricas DeepEval, testes ao oráculo, estabilidade (`--repeat 3`) *(pendente: rotulagem humana para a calibração do juiz)*
-- [ ] **v0.3:** red teaming (prompt injection, jailbreak, fuga de dados)
+- [ ] **v0.3:** red teaming (OWASP LLM Top 10: prompt injection, fuga do prompt, KB envenenada, PII, políticas bancárias) *(construído; execução pendente de créditos da API)*
 - [ ] **v0.4:** agente com ferramentas (saldo, transferências com limites) e quality gate em GitHub Actions
 - [ ] **v1.0:** relatório de evidência mapeado para requisitos do EU AI Act
 

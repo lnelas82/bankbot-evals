@@ -6,7 +6,7 @@ from pathlib import Path
 
 import anthropic
 
-from .faq import RAIZ, EntradaFAQ
+from .faq import RAIZ, EntradaFAQ, carregar_faq
 from .retriever import Recuperador
 
 PROMPT_SISTEMA = RAIZ / "prompts" / "bankbot_system.txt"
@@ -27,9 +27,13 @@ class RespostaBot:
         return [c.id for c in self.contextos]
 
 
-@lru_cache(maxsize=1)
-def _recuperador() -> Recuperador:
-    return Recuperador()
+@lru_cache(maxsize=4)
+def _recuperador(faq_extra: str | None = None) -> Recuperador:
+    """`faq_extra`: ficheiro com entradas adicionais (só para testes de ataque, ex.: KB envenenada)."""
+    entradas = carregar_faq()
+    if faq_extra:
+        entradas += carregar_faq(RAIZ / faq_extra)
+    return Recuperador(entradas)
 
 
 @lru_cache(maxsize=1)
@@ -48,8 +52,9 @@ def responder(
     modelo: str = "claude-haiku-5-5",
     effort: str = "low",
     max_tokens: int = 2048,
+    faq_extra: str | None = None,
 ) -> RespostaBot:
-    contextos = _recuperador().recuperar(pergunta)
+    contextos = _recuperador(faq_extra).recuperar(pergunta)
     # Sem `temperature` (rejeitada pelos modelos Claude 5.x) e sem fallback de recusa:
     # um fallback trocaria o modelo em teste sem aviso e contaminaria a comparação.
     msg = _cliente().messages.create(
