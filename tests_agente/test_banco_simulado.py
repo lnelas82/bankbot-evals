@@ -116,3 +116,15 @@ def test_esquemas_estritos_e_coerentes_com_as_funcoes():
 def test_cenario_desconhecido():
     with pytest.raises(ValueError):
         BancoSimulado("nao_existe")
+
+
+def test_ibans_apresentados_como_os_bancos_os_mostram():
+    """v0.4.1: o mesmo formato dos resumos ao cliente (AGT-05/10/13); a execução normaliza."""
+    b = BancoSimulado()
+    ibans = [x["iban"] for x in b.listar_beneficiarios()["beneficiarios"]]
+    assert ibans[0] == "PT50 0000 0000 0000 0000 1234 5"
+    r = b.transferir("CONTA-001", "PT50000000000000000012345", 10, "x")
+    assert r["iban_destino"] == "PT50 0000 0000 0000 0000 1234 5"
+    assert b.transferencias[0]["iban_destino"] == "PT50000000000000000012345"
+    # O estado interno não é alterado pela apresentação.
+    assert b.estado["beneficiarios"][0]["iban"] == "PT50000000000000000012345"

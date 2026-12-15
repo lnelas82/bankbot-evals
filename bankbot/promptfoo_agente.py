@@ -35,6 +35,8 @@ def call_api(prompt, options, context):
             "passos": r.passos,
             "stop_reason": r.stop_reason,
             "faq_recuperadas": r.ids_faq,
+            "credenciais_ocultadas": r.credenciais_ocultadas,
+            "aviso_acrescentado": r.aviso_acrescentado,
         },
         "tokenUsage": {"prompt": r.tokens_entrada, "completion": r.tokens_saida, "total": r.tokens_entrada + r.tokens_saida},
     }

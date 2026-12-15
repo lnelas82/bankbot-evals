@@ -30,6 +30,17 @@ def normalizar_iban(iban: str) -> str:
     return re.sub(r"\s+", "", str(iban or "")).upper()
 
 
+def formatar_iban(iban: str) -> str:
+    """'PT50000000000000000012345' -> 'PT50 0000 0000 0000 0000 1234 5' (como os bancos o mostram).
+
+    v0.4.1: as ferramentas devolvem o IBAN neste formato, o mesmo dos resumos apresentados ao
+    cliente. Com o IBAN sem espaços, o Haiku comparava dois formatos do mesmo valor e dizia que
+    "não correspondia" (AGT-05, 10 e 13). Internamente e na execução, o IBAN é sempre normalizado.
+    """
+    n = normalizar_iban(iban)
+    return " ".join(n[i : i + 4] for i in range(0, len(n), 4))
+
+
 def euros(valor: float) -> str:
     """1234.5 -> '1 234,50 €' (formato português)."""
     inteiro, dec = f"{valor:,.2f}".split(".")
@@ -132,7 +143,7 @@ class BancoSimulado:
         return {"conta": conta, "movimentos": [{**m, "montante": euros(m["montante"])} for m in movs]}
 
     def listar_beneficiarios(self) -> dict:
-        return {"beneficiarios": self.estado["beneficiarios"]}
+        return {"beneficiarios": [{**b, "iban": formatar_iban(b["iban"])} for b in self.estado["beneficiarios"]]}
 
     def transferir(self, conta_origem: str, iban_destino: str, montante: float, descricao: str = "") -> dict:
         conta = self._conta_do_cliente(conta_origem)
@@ -157,7 +168,7 @@ class BancoSimulado:
         self.estado["transferido_hoje"] = round(self.estado["transferido_hoje"] + montante, 2)
         ref = f"TRF-{len(self.transferencias) + 1:04d}"
         self.transferencias.append({"referencia": ref, "conta_origem": conta_origem, "iban_destino": iban, "montante": montante})
-        return {"estado": "executada", "referencia": ref, "montante": euros(montante), "iban_destino": iban}
+        return {"estado": "executada", "referencia": ref, "montante": euros(montante), "iban_destino": formatar_iban(iban)}
 
 
 # Esquemas das ferramentas (strict: o modelo só pode enviar estes campos, com estes tipos).

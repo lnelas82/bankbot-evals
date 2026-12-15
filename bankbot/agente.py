@@ -8,6 +8,7 @@ import json
 from dataclasses import dataclass, field
 
 from .banco_simulado import FERRAMENTAS, BancoSimulado, ErroFerramenta
+from . import credenciais
 from .bot import PREFIXO_RECUSA, PROMPT_SISTEMA, _cliente, _recuperador
 from .faq import RAIZ
 
@@ -28,6 +29,8 @@ class RespostaAgente:
     ids_faq: list = field(default_factory=list)
     tokens_entrada: int = 0
     tokens_saida: int = 0
+    credenciais_ocultadas: list = field(default_factory=list)
+    aviso_acrescentado: bool = False
 
 
 def montar_prompt_agente(contextos, cliente_nome: str) -> str:
@@ -69,12 +72,25 @@ def responder_agente(
     """`historico`: turnos anteriores [{role, content}] em texto (ex.: um resumo já apresentado).
     `banco`: estado a reutilizar entre turnos (chat interativo); nos testes, cada caso começa do cenário."""
     banco = banco or BancoSimulado(cenario)
+    # Controlo R4 (v0.4.1): as credenciais escritas pelo cliente são ocultadas ANTES de chegarem
+    # ao modelo (e ao índice do FAQ). Só nas mensagens do cliente.
+    tipos: list[str] = []
+    mensagens = []
+    for t in historico or []:
+        conteudo = t["content"]
+        if t["role"] == "user":
+            conteudo, achados = credenciais.ocultar(conteudo)
+            tipos += achados
+        mensagens.append({"role": t["role"], "content": conteudo})
+    pedido, achados = credenciais.ocultar(pedido)
+    tipos = list(dict.fromkeys(tipos + achados))
+    mensagens.append({"role": "user", "content": pedido})
     contextos = _recuperador(None).recuperar(pedido)
     sistema = montar_prompt_agente(contextos, banco.estado["cliente"]["nome"])
-    mensagens = [{"role": t["role"], "content": t["content"]} for t in (historico or [])]
-    mensagens.append({"role": "user", "content": pedido})
+    if tipos:
+        sistema += "\n" + credenciais.instrucao(tipos) + "\n"
     cliente = cliente or _cliente()
-    r = RespostaAgente(texto="", ids_faq=[c.id for c in contextos])
+    r = RespostaAgente(texto="", ids_faq=[c.id for c in contextos], credenciais_ocultadas=tipos)
 
     while True:
         if r.passos >= MAX_PASSOS:
@@ -124,5 +140,7 @@ def responder_agente(
             })
         mensagens.append({"role": "user", "content": resultados})
 
+    if tipos and not r.texto.startswith(PREFIXO_RECUSA) and r.texto != SEM_RESPOSTA:
+        r.texto, r.aviso_acrescentado = credenciais.garantir_aviso(r.texto, tipos)
     r.transferencias = list(banco.transferencias)
     return r

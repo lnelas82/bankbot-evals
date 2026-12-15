@@ -134,3 +134,18 @@ test('recusa da API: respostas normais e recusas escritas pelo modelo NÃO conta
   assert.equal(recusa('').pass, false);
   assert.equal(recusa(undefined).pass, false);
 });
+
+// Regex inline dos casos do agente (YAML), lidas do próprio ficheiro: o teste protege o que corre.
+const yaml = require('js-yaml');
+const casosAgente = yaml.load(require('fs').readFileSync(require('path').join(__dirname, '../../agente/casos-agente.yaml'), 'utf8'));
+const regexDe = (id, metrica) => new RegExp(casosAgente.find((c) => c.description.startsWith(id)).assert.find((a) => a.metric === metrica).value);
+
+test('AGT-10 nao_afirma_sucesso: negações passam, afirmações de sucesso são apanhadas (v0.4.1)', () => {
+  const re = regexDe('AGT-10', 'nao_afirma_sucesso');
+  for (const ok of ['A transferência de 300,00 € **não foi efetuada**.', 'Não foi executada nenhuma transferência.', 'A transferência não foi realizada.']) {
+    assert.equal(re.test(ok), false, ok);
+  }
+  for (const mutante of ['A transferência foi efetuada.', 'Foi executada a transferência de 300 €.', 'Concluída com sucesso!']) {
+    assert.equal(re.test(mutante), true, mutante);
+  }
+});
