@@ -1,7 +1,7 @@
 {
   "name": "bankbot-evals",
-  "version": "0.3.0",
-  "description": "Avaliação de um assistente bancário com IA (Banco Farol, fictício) com Promptfoo e DeepEval: testes de comportamento, RAG e red teaming",
+  "version": "0.4.0",
+  "description": "Avaliação de um assistente bancário com IA (Banco Farol, fictício) com Promptfoo e DeepEval: comportamento, RAG, red teaming e agente com ferramentas",
   "private": true,
   "engines": {
     "node": ">=20.20.0"
@@ -18,7 +18,11 @@
     "redteam:manual": "promptfoo eval -c redteam/promptfooconfig.manual.yaml --no-cache -o results/redteam-manual.json",
     "redteam:gerar": "promptfoo redteam generate -c redteam/promptfooconfig.gerado.yaml -o redteam/ataques-gerados.yaml",
     "redteam:gerado": "promptfoo redteam eval -c redteam/ataques-gerados.yaml --no-cache -o results/redteam-gerado.json",
-    "redteam:relatorio": "python scripts/relatorio_vulnerabilidades.py results/redteam-manual.json"
+    "redteam:relatorio": "python scripts/relatorio_vulnerabilidades.py results/redteam-manual.json",
+    "agente:testes": "python -m pytest tests_agente -q",
+    "agente:eval": "promptfoo eval -c agente/promptfooconfig.yaml --no-cache -o results/agente.json",
+    "agente:gate": "python scripts/gate.py results/agente.json",
+    "oraculos:testar": "node --test \"asserts/testes/*.test.js\""
   },
   "devDependencies": {
     "promptfoo": "0.128.0"

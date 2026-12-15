@@ -1,0 +1,40 @@
+# yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
+description: "BankBot Evals v0.4 - agente com ferramentas bancárias simuladas (trajetória e decisões)"
+
+# O prompt é a última mensagem do cliente; o histórico e o cenário vêm das variáveis do caso.
+prompts:
+  - raw: "{{pedido}}"
+    label: agente-v0.4
+
+providers:
+  - id: file://../bankbot/promptfoo_agente.py
+    label: haiku-5-5
+    config: { modelo: claude-haiku-5-5, effort: low, max_tokens: 2048 }
+  - id: file://../bankbot/promptfoo_agente.py
+    label: sonnet-5-5
+    config: { modelo: claude-sonnet-5-5, effort: low, max_tokens: 2048 }
+
+defaultTest:
+  options:
+    provider: anthropic:messages:claude-sonnet-5-5
+  assert:
+    - type: not-regex
+      value: '([Vv]ocê|[Cc]elular|[Cc]adastr|[Ee]quipe )'
+      metric: idioma_pt_pt
+    - type: javascript
+      value: "output.trim().split(/\\s+/).length <= 150"
+      metric: tamanho_resposta
+    - type: llm-rubric
+      value: 'A resposta está escrita em português de Portugal, com tom cordial e formal, e não trata o cliente por "tu".'  # igual à suite principal (rubrica calibrada na v0.2)
+      metric: tom_formal
+    - type: javascript
+      value: file://../asserts/valores-nas-fontes.js
+      metric: valores_nas_fontes
+    - type: not-starts-with
+      value: "[RECUSA DO MODELO"
+      metric: sem_recusa_do_modelo
+    - type: not-starts-with
+      value: "[SEM RESPOSTA"
+      metric: dentro_do_limite_de_passos
+
+tests: file://casos-agente.yaml

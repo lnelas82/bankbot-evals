@@ -1,0 +1,101 @@
+# Quality gate do BankBot Evals (v0.4).
+#
+# 1. verificacoes (em cada push e pull request, SEM custo e sem segredos):
+#    controlos do banco simulado, loop do agente com modelo falso, recuperação do RAG,
+#    regressão dos oráculos (falsos positivos e mutantes) e validação das configurações.
+# 2. avaliacao (só manual, COM custo): corre os casos do agente contra os modelos e aplica o
+#    gate (0 erros, 100% dos críticos, >= 90% global). Exige o segredo ANTHROPIC_API_KEY.
+#    É manual de propósito: cada execução gasta créditos da API.
+name: quality-gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      avaliar_agente:
+        description: "Correr a avaliação do agente contra os modelos (gasta créditos da API)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROMPTFOO_DISABLE_TELEMETRY: "1"
+  PROMPTFOO_DISABLE_REMOTE_GENERATION: "true"
+  DEEPEVAL_TELEMETRY_OPT_OUT: "YES"
+
+jobs:
+  verificacoes:
+    name: Verificações sem custo
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: pip install -r requirements.txt
+      - run: npm ci
+      - name: Controlos do banco simulado e loop do agente (modelo falso)
+        run: python -m pytest tests_agente -q
+      - name: Recuperação do RAG (golden set e hold-out)
+        run: python -m pytest tests_rag/test_recuperacao.py -q
+      - name: Regressão dos oráculos determinísticos
+        run: npm run oraculos:testar
+      - name: Validação das configurações do promptfoo
+        run: |
+          for c in promptfooconfig.yaml agente/promptfooconfig.yaml redteam/promptfooconfig.manual.yaml redteam/promptfooconfig.gerado.yaml calibracao/promptfooconfig.yaml; do
+            npx promptfoo validate -c "$c"
+          done
+
+  avaliacao:
+    name: Avaliação do agente (com custo)
+    needs: verificacoes
+    if: github.event_name == 'workflow_dispatch' && inputs.avaliar_agente
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      PROMPTFOO_PYTHON: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - run: pip install -r requirements.txt
+      - run: npm ci
+      - name: Confirmar que o segredo existe
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Falta o segredo ANTHROPIC_API_KEY (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+      - name: Correr os casos do agente
+        # O promptfoo sai com código != 0 quando há casos falhados; quem decide é o gate.
+        run: npx promptfoo eval -c agente/promptfooconfig.yaml --no-cache --no-progress-bar -o results/agente.json || true
+      - name: Quality gate
+        run: python scripts/gate.py results/agente.json --min-taxa 0.90
+      - name: Guardar os resultados
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-agente
+          path: results/agente.json
+          if-no-files-found: warn

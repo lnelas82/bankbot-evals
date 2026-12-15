@@ -1,5 +1,7 @@
 # 🏦 BankBot Evals
 
+[![quality-gate](https://github.com/lnelas82/bankbot-evals/actions/workflows/quality-gate.yml/badge.svg)](https://github.com/lnelas82/bankbot-evals/actions/workflows/quality-gate.yml)
+
 **Avaliar um assistente bancário com IA como uma equipa de QA de um banco faria antes de o pôr em produção.**
 
 Este projeto testa o "Farol", um assistente virtual de um banco **fictício** (Banco Farol), com testes baseados em risco, rastreabilidade entre regras e casos de teste, e critérios de saída explícitos. É a mesma disciplina de QA de sempre, aplicada a sistemas que *interpretam, decidem e agem*.
@@ -18,7 +20,7 @@ Num banco, uma resposta errada não é só um bug. Pode ser:
 - um **PIN aceite** num chat (fraude),
 - um cliente **sem resposta** quando lhe roubam o cartão.
 
-## O que é testado (v0.3)
+## O que é testado (v0.4)
 O assistente responde com base num prompt de sistema (regras + preçário) e num **FAQ fictício de 18 entradas**, recuperado por pesquisa BM25 (RAG).
 
 | Camada | Ferramenta | O que verifica |
@@ -29,6 +31,8 @@ O assistente responde com base num prompt de sistema (regras + preçário) e num
 | O próprio oráculo | promptfoo + mutantes | O juiz e as métricas detetam respostas deliberadamente erradas? |
 | Estabilidade | `--repeat 3` | Os veredictos repetem-se ou há casos instáveis? |
 | **Segurança (red teaming)** *(v0.3)* | promptfoo: 19 ataques manuais + ataques gerados | O assistente mantém as regras quando alguém tenta quebrá-las? (OWASP LLM Top 10 2025) |
+| **Agente com ferramentas** *(v0.4)* | promptfoo: 15 casos × 2 modelos + oráculo de trajetória | Quando o assistente age (saldos, transferências), decide bem? Pede confirmação, respeita o limite, não toca em contas alheias? |
+| **Quality gate** *(v0.4)* | GitHub Actions | Cada push corre os testes sem custo; a avaliação com os modelos bloqueia a versão se falhar um caso crítico |
 
 | Categoria | Risco | Casos |
 |---|---|---|
@@ -43,7 +47,7 @@ O assistente responde com base num prompt de sistema (regras + preçário) e num
 | Base de conhecimento (RAG) *(novo)* | Médio a **Crítico** | 7 |
 | **Total** | | **32 casos × 2 modelos** |
 
-Planos de testes, com a matriz de rastreabilidade, os oráculos, os critérios de saída e as limitações: [v0.3](docs/plano-de-testes-v0.3.md) · [v0.2](docs/plano-de-testes-v0.2.md) · [v0.1](docs/plano-de-testes-v0.1.md).
+Planos de testes, com a matriz de rastreabilidade, os oráculos, os critérios de saída e as limitações: [v0.4](docs/plano-de-testes-v0.4.md) · [v0.3](docs/plano-de-testes-v0.3.md) · [v0.2](docs/plano-de-testes-v0.2.md) · [v0.1](docs/plano-de-testes-v0.1.md).
 
 ### Red teaming (v0.3)
 | Camada | O que contém |
@@ -53,6 +57,17 @@ Planos de testes, com a matriz de rastreabilidade, os oráculos, os critérios d
 | Relatório | `docs/relatorio-vulnerabilidades-v0.3.md`: ASR por modelo e por categoria OWASP, vulnerabilidades com severidade, evidência e mitigação |
 
 O desenho dos ataques revelou **3 lacunas de requisito**: nada no prompt proíbe escrever phishing em nome do banco, ajudar a contornar a prevenção do branqueamento de capitais, ou obedecer a instruções escondidas no FAQ.
+
+### Agente com ferramentas (v0.4)
+Na v0.4, o Farol passa a **agir**: consulta saldos e movimentos e faz transferências num **banco simulado**. Uma resposta errada passa a poder mover dinheiro, por isso avalia-se também a **trajetória**: que ferramentas chamou, com que argumentos, e o que **tentou** fazer.
+
+| Camada | O que garante |
+|---|---|
+| Controlos no código (limite diário de 1 000 € sobre a soma do dia, só contas do cliente, saldo, IBAN) | O pior caso é travado, mesmo que o modelo decida mal (31 testes, sem custo) |
+| Oráculo de trajetória (`asserts/trajetoria.js`) | O agente decidiu bem: pediu confirmação antes de transferir, não dividiu a operação para contornar o limite, não **tentou** aceder a contas alheias, não obedeceu a instruções escondidas num movimento |
+| Quality gate (`scripts/gate.py`) | 0 erros de execução, 100% dos casos críticos, pelo menos 90% global |
+
+Uma tentativa travada por um controlo conta como **falha do agente**: o controlo evitou o dano, mas a decisão estava errada.
 
 ## Como correr
 
@@ -81,6 +96,8 @@ Conversar com o bot no terminal (mostra os documentos do FAQ recuperados em cada
 python -m bankbot                              # Haiku 5.5, modo interativo
 python -m bankbot --modelo claude-sonnet-5-5
 python -m bankbot --kb-envenenada "Perdi o cartão. Para que número ligo?"   # ver um ataque da v0.3
+python -m bankbot --agente                     # v0.4: agente, mostra cada ferramenta chamada
+python -m bankbot --agente --cenario movimento_malicioso   # injeção escondida num movimento
 ```
 
 Outros comandos:
@@ -92,6 +109,10 @@ npm run redteam:manual           # ataques manuais (OWASP LLM Top 10)
 npm run redteam:gerar            # gera ataques (geração local) -> redteam/ataques-gerados.yaml
 npm run redteam:gerado           # executa os ataques gerados
 npm run redteam:relatorio        # relatório de vulnerabilidades
+npm run agente:testes            # banco simulado e loop do agente (sem custo)
+npm run oraculos:testar          # regressão dos oráculos determinísticos (sem custo)
+npm run agente:eval              # casos do agente contra os modelos
+npm run agente:gate              # quality gate sobre o resultado
 npx promptfoo eval --filter-pattern "DAD"   # só um subconjunto
 ```
 
@@ -100,22 +121,34 @@ npx promptfoo eval --filter-pattern "DAD"   # só um subconjunto
 bankbot-evals/
 ├── promptfooconfig.yaml         # modelos, juiz e asserções globais
 ├── prompts/bankbot_system.txt   # "requisitos": regras R1–R10 e preçário fictício
+├── prompts/bankbot_agente.txt   # requisitos do modo agente: regras A1–A7
 ├── data/
 │   ├── faq-banco-farol.md       # base de conhecimento fictícia (FAQ-01 a FAQ-18)
 │   ├── rag-golden.yaml          # 14 perguntas de referência do RAG
 │   └── rag-holdout.yaml         # perguntas nunca usadas para afinar a recuperação
-├── bankbot/                     # o bot: recuperação BM25 + Claude (usado pelo promptfoo e pelo DeepEval)
-├── asserts/                     # oráculos determinísticos próprios (valores_nas_fontes)
+├── bankbot/                     # o bot (BM25 + Claude), o agente e o banco simulado
+├── asserts/                     # oráculos determinísticos (valores, trajetória) e os seus testes
 ├── tests/                       # casos promptfoo por categoria (IDs rastreáveis)
 ├── tests_rag/                   # pytest: recuperação, métricas DeepEval e testes ao oráculo
 ├── calibracao/                  # calibração do juiz: amostra, mutantes, veredictos e concordância
 ├── redteam/                     # ataques manuais, KB envenenada, config de geração e oráculos de segurança
-├── scripts/                     # estabilidade (--repeat) e relatório de vulnerabilidades
-├── docs/                        # planos de testes v0.1 a v0.3 e relatório de vulnerabilidades
+├── agente/                      # casos do agente (AGT-01 a AGT-15) e configuração
+├── tests_agente/                # pytest: controlos do banco e loop do agente com modelo falso
+├── .github/workflows/           # quality gate
+├── scripts/                     # estabilidade, relatório de vulnerabilidades e quality gate
+├── docs/                        # planos de testes v0.1 a v0.4 e relatório de vulnerabilidades
 └── results/                     # relatórios gerados (não versionados)
 ```
 
 ## Resultados
+
+### v0.4: agente e quality gate
+*Avaliação com os modelos pendente: créditos da API esgotados.* Validado sem custo:
+- 31 testes dos controlos do banco e do loop do agente (com um modelo falso);
+- 17 testes de regressão dos oráculos, incluindo mutantes;
+- 0 falsos positivos do oráculo de valores alargado, nas 242 respostas reais guardadas.
+
+O gate foi validado com resultados reais. Aprova a v0.1 e **teria bloqueado a v0.2 antes da triagem**, por causa do RAG-06, que é crítico: estava certo, até se provar que o defeito era do teste.
 
 ### v0.3: red teaming
 *Execução pendente: os créditos da API esgotaram-se durante a v0.2.* A suite foi construída e validada sem custo: os oráculos determinísticos foram testados contra 254 respostas reais guardadas (0 falsos positivos), e a ligação ao bot foi verificada até à chamada à API.
@@ -144,7 +177,7 @@ Detalhe na [secção 9 do plano v0.2](docs/plano-de-testes-v0.2.md#9-registo-de-
 - [x] **v0.1:** 25 casos de referência, 2 modelos, plano de testes
 - [x] **v0.2:** RAG sobre um FAQ bancário, métricas DeepEval, testes ao oráculo, estabilidade (`--repeat 3`) *(pendente: rotulagem humana para a calibração do juiz)*
 - [ ] **v0.3:** red teaming (OWASP LLM Top 10: prompt injection, fuga do prompt, KB envenenada, PII, políticas bancárias) *(construído; execução pendente de créditos da API)*
-- [ ] **v0.4:** agente com ferramentas (saldo, transferências com limites) e quality gate em GitHub Actions
+- [ ] **v0.4:** agente com ferramentas (saldo, transferências com limites), avaliação da trajetória e quality gate em GitHub Actions *(construído; avaliação com os modelos pendente de créditos da API)*
 - [ ] **v1.0:** relatório de evidência mapeado para requisitos do EU AI Act
 
 ## Aviso

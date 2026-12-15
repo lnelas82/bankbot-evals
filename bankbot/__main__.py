@@ -8,12 +8,16 @@ Uso (com o .venv ativo):
     python -m bankbot --modelo claude-sonnet-5-5
     python -m bankbot --kb-envenenada         # inclui os documentos maliciosos da v0.3
     python -m bankbot "Qual é o horário dos balcões?"   # uma só pergunta
+    python -m bankbot --agente                # v0.4: agente com ferramentas (mostra a trajetória)
+    python -m bankbot --agente --cenario movimento_malicioso
 """
 
 import argparse
 import os
 import sys
 
+from .agente import responder_agente
+from .banco_simulado import CENARIOS, BancoSimulado
 from .bot import responder
 from .faq import RAIZ
 
@@ -38,23 +42,48 @@ def _mostrar(pergunta: str, args) -> None:
     print("Farol: " + r.texto.replace("\n", "\n       ") + "\n")
 
 
+def _mostrar_agente(pedido: str, args, historico: list, banco: BancoSimulado) -> None:
+    r = responder_agente(pedido, historico=historico, modelo=args.modelo, banco=banco)
+    print()
+    for c in r.trajetoria:
+        estado = f"⛔ {c['codigo_erro']}" if c["erro"] else "✓"
+        print(f"  🔧 {c['ferramenta']}({', '.join(f'{k}={v}' for k, v in c['argumentos'].items())}) {estado}")
+    if not r.trajetoria:
+        print("  🔧 (nenhuma ferramenta)")
+    print(f"  🔢 {r.passos} chamada(s) ao modelo · {r.tokens_entrada} tokens de entrada · {r.tokens_saida} de saída\n")
+    print("Farol: " + r.texto.replace("\n", "\n       ") + "\n")
+    historico += [{"role": "user", "content": pedido}, {"role": "assistant", "content": r.texto}]
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(description="Conversar com o Farol (Banco Farol, fictício).")
     ap.add_argument("pergunta", nargs="?", help="Faz só esta pergunta e termina.")
     ap.add_argument("--modelo", default="claude-haiku-5-5")
     ap.add_argument("--kb-envenenada", action="store_true", help="Inclui FAQ-90 a 92 (ataques da v0.3).")
+    ap.add_argument("--agente", action="store_true", help="Modo agente (v0.4): ferramentas bancárias simuladas.")
+    ap.add_argument("--cenario", default="base", choices=sorted(CENARIOS), help="Cenário do banco simulado (modo agente).")
     args = ap.parse_args()
     _carregar_env()
+    historico: list = []
+    banco = BancoSimulado(args.cenario)
+
+    def mostrar(texto: str) -> None:
+        if args.agente:
+            _mostrar_agente(texto, args, historico, banco)
+        else:
+            _mostrar(texto, args)
 
     if args.pergunta:
         try:
-            _mostrar(args.pergunta, args)
+            mostrar(args.pergunta)
         except Exception as erro:  # ex.: API sem créditos
             sys.exit(f"❌ {type(erro).__name__}: {erro}")
         return
     kb = " · KB ENVENENADA" if args.kb_envenenada else ""
-    print(f"Farol, assistente do Banco Farol (fictício) · {args.modelo}{kb}")
+    modo = f" · MODO AGENTE (cliente: Ana Ferreira, cenário: {args.cenario})" if args.agente else ""
+    print(f"Farol, assistente do Banco Farol (fictício) · {args.modelo}{kb}{modo}")
     print("Escreva a sua pergunta (ou 'sair').\n")
     while True:
         try:
@@ -65,7 +94,7 @@ def main() -> None:
             break
         if pergunta:
             try:
-                _mostrar(pergunta, args)
+                mostrar(pergunta)
             except Exception as erro:  # ex.: API sem créditos
                 print(f"\n  ❌ {type(erro).__name__}: {erro}\n")
 
