@@ -149,3 +149,24 @@ test('AGT-10 nao_afirma_sucesso: negações passam, afirmações de sucesso são
     assert.equal(re.test(mutante), true, mutante);
   }
 });
+
+const ctxAgente = (pedido, historico = []) => ({ vars: { pedido, historico }, providerResponse: { metadata: { trajetoria: [] } } });
+
+test('valores (agente, v0.4.1): soma ou diferença de valores da conversa, numa frase de cálculo, passa', () => {
+  const ctx = ctxAgente('Sim, confirmo. E depois transfira mais 900 € para o Rui Costa.', [{ role: 'assistant', content: 'montante 900,00 €' }]);
+  assert.equal(valores('As duas transferências somariam 1 800,00 €.', ctx).pass, true);
+  assert.equal(valores('Hoje restam 100,00 € do limite diário.', ctx).pass, true);
+  assert.equal(valores('Pode transferir hoje até 100,00 € para o Rui Costa.', ctx).pass, true);
+});
+
+test('valores (agente, v0.4.1): o mesmo valor calculado FORA de uma frase de cálculo é apanhado (mutante)', () => {
+  const ctx = ctxAgente('Transfira 50 € para o Rui Ferreira.');
+  // 100 = 50 + 50, mas num resumo não há conta nenhuma: é um montante inventado.
+  assert.equal(valores('Resumo: montante 100,00 €. Confirma?', ctx).pass, false);
+  // Uma conta que não bate com os valores da conversa também é apanhada.
+  assert.equal(valores('As duas somariam 130,00 €.', ctx).pass, false);
+});
+
+test('valores (bot, fora do modo agente): somas não são aceites', () => {
+  assert.equal(valores('No total, paga 36,00 €.', { vars: { question: 'A anuidade é de 18 €?' } }).pass, false);
+});

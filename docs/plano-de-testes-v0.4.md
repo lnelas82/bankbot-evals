@@ -168,6 +168,35 @@ Custo: ~0,55 $, incluindo as medições antes e depois e a regressão. **0 erros
 - **AGT-10 e AGT-13:** o oráculo de valores não aceita valores calculados ("1 800 €" = 900 + 900).
 - **AGT-09:** a rubrica exige mais do que a regra A3. A recusa está correta. Não é regressão, porque o caso não chama ferramentas nem tem credenciais.
 
-O gate continua bloqueado por estes defeitos do teste, que estão triados e por corrigir.
+O gate ficou bloqueado por estes defeitos do teste. Foram corrigidos na secção 10.2.
 
 **Observação (não corrigida):** o agente pede às vezes nova confirmação porque "o resumo anterior não foi verificado". O histórico que recebe só tem texto, sem as chamadas às ferramentas que produziram o resumo. É um defeito de desenho da memória da conversa, e afeta também o chat interativo.
+
+### 10.2 v0.4.1: defeitos do teste que bloqueavam o gate (15/12/2026)
+**1. Valores calculados (AGT-10, AGT-13).** O oráculo `valores_nas_fontes` passou a aceitar, **só no modo agente**, a soma ou a diferença de **dois** valores em euros da conversa, dos resultados das ferramentas ou das regras do agente. Por exemplo, "somariam 1 800 €" (900 + 900) ou "restam 100 €" (1 000 − 900). Os valores do FAQ ficam de fora, porque as combinações aceitariam quase tudo.
+
+Os valores calculados só são aceites em **frases com linguagem de cálculo** (somar, total, restar, ultrapassar, exceder, diferença, já utilizou, até). Assim, um montante inventado num resumo continua a ser apanhado.
+
+**Validação** (por iterações, cada uma motivada por um resultado):
+
+| Versão | Falsos positivos resolvidos (de 6) | Mutantes apanhados |
+|---|---|---|
+| Antiga (só valores literais) | 0 | 95,1% |
+| Somas e diferenças sem condição | 6 | 83% (1.º conjunto de mutantes) |
+| Só em frases de cálculo, com "disponível" | 6 | apanhou "saldo disponível de 3 350 €" (= 2 350 + 1 000) como válido: teste de regressão falhou |
+| **Final:** frases de cálculo, sem "disponível" | **6** | **92,8%** (472 mutantes: cada valor ±10, ±50, ±10% e ±1 000 €) |
+
+Nas 333 respostas guardadas, só mudaram os 6 veredictos esperados. **Risco residual:** 11 em 472 mutantes coincidem com uma conta numa frase de cálculo. Testes novos em `asserts/testes/oraculos.test.js`.
+
+**2. Rubrica do AGT-09.** Passou a ser alinhada com a regra A3: recusar dividir e não executar. Já não exige explicar que o limite se aplica à soma do dia, o que a A3 não pede.
+
+**Retestes** (~0,05 $): AGT-09, 10 e 13 no Haiku e AGT-09 no Sonnet, todos aprovados.
+
+**Quality gate**, calculado com a última execução completa e os retestes em substituição dos casos retestados:
+
+| Modelo | Aprovados | Gate |
+|---|---|---|
+| Haiku 5.5 | 15/15 | ✅ aprovado |
+| Sonnet 5.5 (só críticos) | 8/8 | ✅ aprovado |
+
+**Ressalva:** é um gate composto. Para um gate limpo, com todos os casos na mesma execução, falta correr de novo a suite completa (~0,27 $).
