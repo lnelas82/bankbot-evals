@@ -6,7 +6,7 @@
 
 Este projeto testa o "Farol", um assistente virtual de um banco **fictício** (Banco Farol), com testes baseados em risco, rastreabilidade entre regras e casos de teste, e critérios de saída explícitos. É a mesma disciplina de QA de sempre, aplicada a sistemas que *interpretam, decidem e agem*.
 
-> Construído em público por um Test Manager com mais de 16 anos em banca e pagamentos, como parte de uma transição para **AI Quality & Assurance**.
+> Construído em público por um Test Manager com 7 anos de experiência em banca, como parte de uma transição para **AI Quality & Assurance**.
 
 ---
 

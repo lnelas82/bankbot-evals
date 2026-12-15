@@ -1,7 +1,7 @@
 # CLAUDE.md: BankBot Evals
 
 ## Contexto
-Projeto de portfólio público do Luis Carlos, Test Manager com 16+ anos em banca e pagamentos, em transição para **AI Quality & Assurance**. O objetivo é mostrar como uma equipa de QA de um banco avalia um assistente com IA: testes baseados em risco, rastreabilidade, oráculos explícitos e critérios de saída.
+Projeto de portfólio público do Luis Carlos, Test Manager com 7 anos de experiência em banca, em transição para **AI Quality & Assurance**. O objetivo é mostrar como uma equipa de QA de um banco avalia um assistente com IA: testes baseados em risco, rastreabilidade, oráculos explícitos e critérios de saída.
 
 Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT-GenAI → CT-AI) e alimenta uma série de posts no LinkedIn ("BankBot Evals: diário de bordo"). A qualidade do README e dos documentos conta tanto como o código.
 
