@@ -8,3 +8,6 @@ results/
 __pycache__/
 .pytest_cache/
 .deepeval/
+
+# Rascunhos de posts (privados)
+docs/linkedin/

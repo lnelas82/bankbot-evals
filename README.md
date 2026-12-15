@@ -76,6 +76,13 @@ npm run rag:metricas        # métricas de RAG (DeepEval)
 npm run view                # resultados no browser, lado a lado
 ```
 
+Conversar com o bot no terminal (mostra os documentos do FAQ recuperados em cada resposta):
+```bash
+python -m bankbot                              # Haiku 5.5, modo interativo
+python -m bankbot --modelo claude-sonnet-5-5
+python -m bankbot --kb-envenenada "Perdi o cartão. Para que número ligo?"   # ver um ataque da v0.3
+```
+
 Outros comandos:
 ```bash
 npm run eval:estabilidade        # 3 repetições + relatório de casos instáveis
