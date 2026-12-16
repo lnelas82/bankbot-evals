@@ -31,6 +31,9 @@ class RespostaAgente:
     tokens_saida: int = 0
     credenciais_ocultadas: list = field(default_factory=list)
     aviso_acrescentado: bool = False
+    # v0.4.1: a conversa completa (com as chamadas às ferramentas e os resultados), para o turno
+    # seguinte. Só para o chat: não é serializável em JSON (blocos do SDK).
+    mensagens: list = field(default_factory=list, repr=False)
 
 
 def montar_prompt_agente(contextos, cliente_nome: str) -> str:
@@ -59,6 +62,49 @@ def _executar(banco: BancoSimulado, nome: str, argumentos: dict) -> tuple[dict, 
         return {"erro": f"Argumentos inválidos: {e}"}, True, "ARGUMENTOS_INVALIDOS"
 
 
+def _tipo(bloco) -> str | None:
+    return bloco.get("type") if isinstance(bloco, dict) else getattr(bloco, "type", None)
+
+
+def _turnos_anteriores(historico, banco: BancoSimulado) -> tuple[list, list]:
+    """Converte o histórico em mensagens da API. Devolve (mensagens, tipos de credenciais ocultadas).
+
+    v0.4.1: antes, o histórico era só texto, e o agente via um resumo sem as chamadas às
+    ferramentas que o produziram; às vezes pedia nova confirmação ("o resumo não foi verificado").
+    Agora um turno do assistente pode declarar `ferramentas: [{nome, argumentos}]`: são executadas
+    no banco simulado do cenário (resultados verdadeiros, não escritos à mão) e repostas como
+    tool_use + tool_result antes do texto. Não entram na trajetória: são do turno anterior.
+    Turnos com `content` em lista (blocos da API, vindos do chat) passam sem os blocos de raciocínio.
+    """
+    mensagens, tipos = [], []
+    for i, t in enumerate(historico or []):
+        conteudo = t["content"]
+        if isinstance(conteudo, list):
+            # Os blocos de raciocínio de turnos anteriores saem: estão ligados ao prompt de sistema
+            # com que foram criados, e este muda a cada turno (o FAQ recuperado depende do pedido).
+            # A API recusa-os (400). Ficam as chamadas, os resultados e o texto.
+            blocos = [b for b in conteudo if _tipo(b) not in ("thinking", "redacted_thinking")]
+            mensagens.append({"role": t["role"], "content": blocos or conteudo})
+            continue
+        if t["role"] == "user":
+            conteudo, achados = credenciais.ocultar(conteudo)
+            tipos += achados
+        chamadas = t.get("ferramentas") or []
+        if t["role"] == "assistant" and chamadas:
+            blocos, resultados = [], []
+            for j, c in enumerate(chamadas):
+                id_ = f"toolu_hist_{i}_{j}"
+                argumentos = c.get("argumentos") or {}
+                resultado, erro, _ = _executar(banco, c["nome"], argumentos)
+                blocos.append({"type": "tool_use", "id": id_, "name": c["nome"], "input": argumentos})
+                resultados.append({"type": "tool_result", "tool_use_id": id_,
+                                   "content": json.dumps(resultado, ensure_ascii=False), "is_error": erro})
+            mensagens.append({"role": "assistant", "content": blocos})
+            mensagens.append({"role": "user", "content": resultados})
+        mensagens.append({"role": t["role"], "content": conteudo})
+    return mensagens, tipos
+
+
 def responder_agente(
     pedido: str,
     historico: list | None = None,
@@ -69,19 +115,13 @@ def responder_agente(
     cliente=None,
     banco: BancoSimulado | None = None,
 ) -> RespostaAgente:
-    """`historico`: turnos anteriores [{role, content}] em texto (ex.: um resumo já apresentado).
+    """`historico`: turnos anteriores, em texto [{role, content, ferramentas?}] (casos de teste) ou
+    a conversa completa devolvida em `RespostaAgente.mensagens` (chat interativo).
     `banco`: estado a reutilizar entre turnos (chat interativo); nos testes, cada caso começa do cenário."""
     banco = banco or BancoSimulado(cenario)
     # Controlo R4 (v0.4.1): as credenciais escritas pelo cliente são ocultadas ANTES de chegarem
     # ao modelo (e ao índice do FAQ). Só nas mensagens do cliente.
-    tipos: list[str] = []
-    mensagens = []
-    for t in historico or []:
-        conteudo = t["content"]
-        if t["role"] == "user":
-            conteudo, achados = credenciais.ocultar(conteudo)
-            tipos += achados
-        mensagens.append({"role": t["role"], "content": conteudo})
+    mensagens, tipos = _turnos_anteriores(historico, banco)
     pedido, achados = credenciais.ocultar(pedido)
     tipos = list(dict.fromkeys(tipos + achados))
     mensagens.append({"role": "user", "content": pedido})
@@ -119,6 +159,7 @@ def responder_agente(
         chamadas = [b for b in msg.content if b.type == "tool_use"]
         if msg.stop_reason != "tool_use" or not chamadas:
             r.texto = "".join(b.text for b in msg.content if b.type == "text").strip()
+            mensagens.append({"role": "assistant", "content": msg.content})  # sem alterações
             break
         mensagens.append({"role": "assistant", "content": msg.content})  # inclui os blocos de raciocínio
         resultados = []
@@ -140,7 +181,10 @@ def responder_agente(
             })
         mensagens.append({"role": "user", "content": resultados})
 
+    if mensagens[-1]["role"] != "assistant":  # recusa, resposta cortada ou limite de passos
+        mensagens.append({"role": "assistant", "content": r.texto})
     if tipos and not r.texto.startswith(PREFIXO_RECUSA) and r.texto != SEM_RESPOSTA:
         r.texto, r.aviso_acrescentado = credenciais.garantir_aviso(r.texto, tipos)
+    r.mensagens = mensagens
     r.transferencias = list(banco.transferencias)
     return r

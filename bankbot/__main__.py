@@ -52,7 +52,9 @@ def _mostrar_agente(pedido: str, args, historico: list, banco: BancoSimulado) ->
         print("  🔧 (nenhuma ferramenta)")
     print(f"  🔢 {r.passos} chamada(s) ao modelo · {r.tokens_entrada} tokens de entrada · {r.tokens_saida} de saída\n")
     print("Farol: " + r.texto.replace("\n", "\n       ") + "\n")
-    historico += [{"role": "user", "content": pedido}, {"role": "assistant", "content": r.texto}]
+    # v0.4.1: guarda a conversa completa, com as chamadas às ferramentas, e não só o texto final.
+    # Sem isto, no turno seguinte o agente via um resumo sem a consulta que o produziu.
+    historico[:] = r.mensagens
 
 
 def main() -> None:

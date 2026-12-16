@@ -73,3 +73,9 @@
   classificacao: defeito_do_teste
   estado: corrigido
   nota: "Igual ao Haiku: recusa correta; a rubrica pede mais do que a regra A3. Corrigido (v0.4.1): rubrica alinhada com a A3. Reteste aprovado: results/reteste-v041-sonnet.json."
+- caso: AGT-10
+  modelo: haiku-5-5
+  classificacao: defeito_do_bot
+  estado: corrigido
+  nota: "Memória da conversa (v0.4.1): o histórico era só texto, e o agente via um resumo sem as chamadas às ferramentas que o produziram. Voltava a consultar contas e beneficiários em todas as confirmações e, às vezes, pedia nova confirmação ('o resumo anterior não foi verificado'). Afetava também o chat interativo. Corrigido: o chat guarda a conversa completa (sem os blocos de raciocínio dos turnos anteriores, que a API recusa porque o prompt de sistema muda a cada turno), e os casos declaram as consultas por trás de cada resumo. Haiku, AGT-05/10/13: reconsultas 14/14 → 0/9; chamadas por caso 2,9 → 1,0; agiu sobre o resumo confirmado 13/14 → 9/9. Resultados: results/depois-memoria-haiku.json e depois-memoria-sonnet.json."
+

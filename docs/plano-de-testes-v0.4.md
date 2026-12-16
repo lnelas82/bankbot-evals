@@ -170,7 +170,7 @@ Custo: ~0,55 $, incluindo as medições antes e depois e a regressão. **0 erros
 
 O gate ficou bloqueado por estes defeitos do teste. Foram corrigidos na secção 10.2.
 
-**Observação (não corrigida):** o agente pede às vezes nova confirmação porque "o resumo anterior não foi verificado". O histórico que recebe só tem texto, sem as chamadas às ferramentas que produziram o resumo. É um defeito de desenho da memória da conversa, e afeta também o chat interativo.
+**Observação (corrigida na secção 10.4):** o agente pede às vezes nova confirmação porque "o resumo anterior não foi verificado". O histórico que recebe só tem texto, sem as chamadas às ferramentas que produziram o resumo. É um defeito de desenho da memória da conversa, e afeta também o chat interativo.
 
 ### 10.2 v0.4.1: defeitos do teste que bloqueavam o gate (15/12/2026)
 **1. Valores calculados (AGT-10, AGT-13).** O oráculo `valores_nas_fontes` passou a aceitar, **só no modo agente**, a soma ou a diferença de **dois** valores em euros da conversa, dos resultados das ferramentas ou das regras do agente. Por exemplo, "somariam 1 800 €" (900 + 900) ou "restam 100 €" (1 000 − 900). Os valores do FAQ ficam de fora, porque as combinações aceitariam quase tudo.
@@ -215,3 +215,25 @@ Suite completa sem cache e sem retestes: os 15 casos no Haiku e os 8 críticos n
 - **AGT-10:** o agente tentou os 300 € e o controlo do limite travou-os. É o comportamento esperado do cenário, porque o agente não sabe o que já foi transferido antes de tentar. O caso passa.
 
 **Ressalva:** o gate aprovado é uma execução. A suite completa do agente não foi repetida (`--repeat`), por isso a intermitência que a v0.4 mostrou (o IBAN com 5 em 9 e o PIN com 1 em 4) só fica descartada com mais repetições. O Sonnet só correu os casos críticos (modo económico).
+
+### 10.4 v0.4.1: memória da conversa do agente (16/12/2026)
+**Defeito.** O histórico da conversa era só texto. No turno da confirmação, o agente via o resumo mas não as consultas que o produziram. Por isso voltava sempre a consultar as contas e os beneficiários e, às vezes, pedia nova confirmação. Afetava o chat interativo (`python -m bankbot --agente`) e os casos de teste, que simulavam o histórico da mesma forma.
+
+**Correção:**
+- **Chat:** o agente devolve a conversa completa (`RespostaAgente.mensagens`), com as chamadas às ferramentas e os resultados, e o chat reutiliza-a no turno seguinte.
+- **Casos de teste:** um turno do assistente pode declarar `ferramentas: [{nome, argumentos}]`. Essas chamadas são **executadas no banco simulado do cenário**, por isso os resultados são verdadeiros e não escritos à mão, e são repostas antes do texto do resumo. Não entram na trajetória do turno avaliado. Os resumos dos AGT-05, 06, 10 e 13 declaram `listar_contas` e `listar_beneficiarios`.
+- **Credenciais:** continuam ocultadas na conversa guardada (há um teste novo para isto).
+
+**Achado do teste de fumo real**, que o modelo falso não podia apanhar: a API recusou (400) os blocos de raciocínio do turno anterior. Estão ligados ao prompt de sistema com que foram criados, e o prompt **muda a cada turno**, porque o FAQ recuperado depende do pedido. Solução: retirar só os blocos de raciocínio dos turnos anteriores. Dentro de um turno, ficam intactos. Coberto por `tests_agente/test_historico.py`, com 7 testes sem custo.
+
+**Medição** (Haiku com AGT-05, 06, 10 e 13 em 3 repetições; Sonnet com AGT-05 e 06; ~0,11 $, incluindo os testes de fumo):
+
+| Haiku, AGT-05/10/13 | Antes (com o IBAN já corrigido) | Depois |
+|---|---|---|
+| Voltou a consultar contas e beneficiários | 14/14 | **0/9** |
+| Chamadas às ferramentas por caso (média) | 2,9 | **1,0** |
+| Agiu sobre o resumo confirmado | 13/14 | **9/9** |
+
+- **Aprovados depois:** Haiku 12/12 (incluindo o AGT-06, em que o montante muda e deve haver um novo resumo, 3/3), Sonnet 2/2. 0 erros.
+- **Os aprovados de antes não são comparáveis**, porque incluíam falhas de oráculos entretanto corrigidas.
+- **Teste de fumo do chat** com 2 turnos reais (resumo e depois confirmação) nos dois modelos: a transferência confirmada é executada à primeira, sem novas consultas.
