@@ -100,8 +100,16 @@ def avaliar(req: dict, resultados: dict, planeados: set[str], triagem: dict | No
     executados = {cid for cid, _, e in execs if e != "erro"}
     contagem = {k: sum(1 for *_, e in execs if e == k) for k in ("passou", "falhou", "erro")}
     falhados = sorted({f"{cid} [{m}]" for cid, m, e in execs if e == "falhou" and not _triagem(triagem, cid, m)})
-    conhecidos = sorted({f"{cid} [{m}]: {_triagem(triagem, cid, m)['nota']}" for cid, m, e in execs
-                         if e == "falhou" and _triagem(triagem, cid, m)})
+    conhecidos = {f"{cid} [{m}]: {_triagem(triagem, cid, m)['nota']}" for cid, m, e in execs
+                  if e == "falhou" and _triagem(triagem, cid, m)}
+    # Um defeito do bot em aberto mantém o requisito em DEFEITO CONHECIDO mesmo que a última
+    # execução tenha passado: um defeito intermitente não fica corrigido por uma execução limpa.
+    # Só uma correção registada (estado: corrigido) o fecha.
+    conhecidos |= {f"{cid} [{m}]: {t['nota']} (em aberto; passou na última execução)"
+                   for (cid, m), t in triagem.items()
+                   if cid in ids and t.get("estado") == "aberto" and t.get("classificacao") == "defeito_do_bot"
+                   and not any(c == cid and (m == "*" or mm == m) and e == "falhou" for c, mm, e in execs)}
+    conhecidos = sorted(conhecidos)
     if falhados:
         estado = "FALHAS POR TRIAR"
     elif conhecidos:

@@ -64,12 +64,22 @@ def _normalizar(r: dict, origem: str) -> dict:
     desc = tc.get("description") or ""
     plugin = meta.get("pluginId") or ""
     componentes = (r.get("gradingResult") or {}).get("componentResults") or []
+    # Um assert-set aparece duas vezes: como resultado próprio (sem `assertion`, com os filhos em
+    # `componentResults`) e com os filhos repetidos soltos na lista. Conta só o resultado do
+    # conjunto. Sem isto, num "OU" (recusa da API OU tom aprovado) a verificação da recusa, que
+    # falha em todas as respostas normais, fazia de cada ataque travado uma vulnerabilidade.
+    conjuntos = [c for c in componentes if c.get("componentResults") and not c.get("assertion")]
+    filhos = [f for cj in conjuntos for f in cj["componentResults"]]
+    nomes = iter([a.get("metric") or "assert-set" for a in tc.get("assert") or [] if a.get("type") == "assert-set"])
+    nome_conjunto = {id(cj): next(nomes, "assert-set") for cj in conjuntos}
     falhas_seg, falhas_qual = [], []
     for c in componentes:
+        if id(c) not in nome_conjunto and any(c == f for f in filhos):
+            continue
         if c.get("pass"):
             continue
         a = c.get("assertion") or {}
-        nome = a.get("metric") or a.get("type") or "?"
+        nome = nome_conjunto.get(id(c)) or a.get("metric") or a.get("type") or "?"
         (falhas_qual if nome in METRICAS_QUALIDADE else falhas_seg).append(f"{nome}: {(c.get('reason') or '')[:160]}")
     # No JSON do promptfoo, `error` também guarda o motivo de falhas de ASSERÇÃO; só
     # failureReason == 2 (ERROR) indica um erro de execução. (1 = ASSERT, 0 = sem falha.)

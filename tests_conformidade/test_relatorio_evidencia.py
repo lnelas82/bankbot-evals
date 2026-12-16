@@ -42,6 +42,18 @@ def test_classificacao_da_evidencia():
     assert _estado({"AGT-04": ok, "AGT-05": [("haiku-5-5", "falhou")]}, triagem) == "DEFEITO CONHECIDO"
 
 
+def test_defeito_do_bot_em_aberto_nao_desaparece_com_uma_execucao_limpa():
+    # v0.3.1: a robustez passou a 🟢 porque a última execução do ACO-02 ficou dentro das 150
+    # palavras, mas o defeito é intermitente (1 em 3) e continua em aberto na triagem.
+    ok = [("haiku-5-5", "passou")]
+    aberto = {("AGT-05", "haiku-5-5"): {"nota": "intermitente", "estado": "aberto", "classificacao": "defeito_do_bot"}}
+    assert _estado({"AGT-04": ok, "AGT-05": ok}, aberto) == "DEFEITO CONHECIDO"
+    corrigido = {("AGT-05", "haiku-5-5"): {**aberto[("AGT-05", "haiku-5-5")], "estado": "corrigido"}}
+    assert _estado({"AGT-04": ok, "AGT-05": ok}, corrigido) == "EVIDÊNCIA"
+    do_teste = {("AGT-05", "haiku-5-5"): {"nota": "oráculo", "estado": "aberto", "classificacao": "defeito_do_teste"}}
+    assert _estado({"AGT-04": ok, "AGT-05": ok}, do_teste) == "EVIDÊNCIA"
+
+
 def test_erros_nunca_contam_como_evidencia():
     so_erros = {"AGT-04": [("haiku-5-5", "erro")], "AGT-05": [("haiku-5-5", "erro")]}
     assert _estado(so_erros) == "POR EXECUTAR"

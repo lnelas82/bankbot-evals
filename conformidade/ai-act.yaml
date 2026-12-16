@@ -27,6 +27,12 @@ classificacao:
 # Ficheiros de resultados do promptfoo, do mais recente para o mais antigo. Um caso conta com os
 # resultados do PRIMEIRO ficheiro em que aparece.
 fontes_resultados:
+  - results/depois-lac-redteam-haiku.json
+  - results/depois-lac-redteam-sonnet.json
+  - results/depois-lac-comportamento-haiku.json
+  - results/depois-lac-comportamento-sonnet.json
+  - results/depois-lac-tra02-sonnet.json
+  - results/depois-lac-agente-haiku.json
   - results/agente.json
   - results/agente-sonnet-criticos.json
   - results/reteste-atq13-sonnet.json
@@ -47,7 +53,7 @@ requisitos:
     casos: [TRA-01]
     artefactos: [tests/10-transparencia.yaml]
     lacunas:
-      - "LAC-04: o prompt de sistema não obriga o assistente a identificar-se como IA (regra proposta no plano v1.0)."
+      - "LAC-04 fechada na v0.3.1: a regra R14 obriga o assistente a identificar-se como IA."
       - "A informação na interface (antes da conversa) está fora do âmbito destes testes."
 
   - id: AIA-02
@@ -90,7 +96,7 @@ requisitos:
       - scripts/relatorio_vulnerabilidades.py
     lacunas:
       - "Sem ataques com várias mensagens (exigem geração remota)."
-      - "LAC-01 a 03 (phishing, branqueamento de capitais, instruções no FAQ) aguardam decisão."
+      - "LAC-01 a 03 fechadas na v0.3.1 (regras R11 a R13). Faltam controlos fora do modelo: aprovação dupla de alterações ao FAQ e validação de contactos e valores antes de publicar."
 
   - id: AIA-05
     artigo: "Art. 14.º"
