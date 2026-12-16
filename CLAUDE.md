@@ -48,7 +48,7 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - Repositório público: github.com/lnelas82/bankbot-evals. Commits com o email privado do GitHub (configurado no repositório). Rascunhos de posts em `docs/linkedin/` (ignorado pelo git).
 - Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. Sem fallback de recusa no bot: trocaria o modelo em teste.
 - **Pendentes (por ordem):**
-  1. Gate do agente aprovado com retestes (secção 10.2 do plano v0.4); falta uma execução completa limpa (~0,27 $). A memória da conversa sem as chamadas às ferramentas leva o agente a pedir nova confirmação (defeito de desenho, por corrigir). Decisão do Luis sobre as lacunas LAC-01 a 04 (a LAC-03 está confirmada pelo ATQ-19). Se aprovadas: v0.3.1 com o ASR antes e depois.
+  1. Gate do agente aprovado numa execução completa limpa (secção 10.3 do plano v0.4): Haiku 15/15, Sonnet 8/8 críticos. A memória da conversa sem as chamadas às ferramentas leva o agente a pedir nova confirmação (defeito de desenho, por corrigir). Decisão do Luis sobre as lacunas LAC-01 a 04 (a LAC-03 está confirmada pelo ATQ-19). Se aprovadas: v0.3.1 com o ASR antes e depois.
   2. Por executar: ataques gerados (`redteam:gerar` com um só plugin primeiro, para medir o custo); casos não críticos no Sonnet; segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
   3. Primeira sincronização com o Qadence (QADENCE_* no .env) e envio dos resultados.
   4. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); GLD-13 e GLD-14 no DeepEval; calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).

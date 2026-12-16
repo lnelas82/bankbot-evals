@@ -1,6 +1,6 @@
 # Relatório de evidência: BankBot Evals × AI Act
 
-Gerado em 15/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformidade/ai-act.yaml` e dos resultados: `results/reteste-v041-haiku.json`, `results/reteste-v041-sonnet.json`, `results/reteste-agt12.json`, `results/reteste-atq13-sonnet.json`, `results/reteste-atq13.json`, `results/agente.json`, `results/agente-sonnet-criticos.json`, `results/redteam-manual.json`, `results/redteam-sonnet-criticos.json`, `results/comportamento-v1.json`, `results/reteste-rag06.json`, `results/estabilidade.json`, `results/resultados.json`. Um caso conta com o resultado mais recente (um reteste prevalece sobre a execução anterior).
+Gerado em 15/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformidade/ai-act.yaml` e dos resultados: `results/agente.json`, `results/agente-sonnet-criticos.json`, `results/reteste-atq13-sonnet.json`, `results/reteste-atq13.json`, `results/redteam-manual.json`, `results/redteam-sonnet-criticos.json`, `results/comportamento-v1.json`, `results/reteste-rag06.json`, `results/estabilidade.json`, `results/resultados.json`. Um caso conta com o resultado mais recente (um reteste prevalece sobre a execução anterior).
 
 > Exercício de QA, não aconselhamento jurídico: mostra que evidência de teste existe para cada requisito, e onde não existe.
 
