@@ -68,8 +68,8 @@ requisitos:
       - docs/plano-de-testes-v0.2.md
     metricas_rag: results/rag-metricas.json
     lacunas:
-      - "A faithfulness em modo estrito (20 de 24) ainda não cumpre o critério de 90%: falta calibrar com rotulagem humana."
-      - "GLD-13 e GLD-14 por medir no DeepEval."
+      - "A faithfulness em modo estrito (23 de 28) ainda não cumpre o critério de 90%: falta calibrar com rotulagem humana."
+      - "GLD-14 (haiku-5-5): faithfulness 0,75, sintoma do defeito conhecido da recuperação BM25 (FAQ-17 não recuperada)."
 
   - id: AIA-03
     artigo: "Art. 15.º"

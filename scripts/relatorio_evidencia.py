@@ -91,6 +91,12 @@ def _triagem(triagem: dict, cid: str, modelo: str):
     return triagem.get((cid, modelo)) or triagem.get((cid, "*"))
 
 
+def _ids_metricas(caminho: str | None) -> set[str]:
+    if not caminho or not (RAIZ / caminho).exists():
+        return set()
+    return {r["id"] for r in json.loads((RAIZ / caminho).read_text(encoding="utf-8"))}
+
+
 def avaliar(req: dict, resultados: dict, planeados: set[str], triagem: dict | None = None) -> dict:
     triagem = triagem or {}
     ids = expandir(req.get("casos") or [], planeados)
@@ -109,6 +115,13 @@ def avaliar(req: dict, resultados: dict, planeados: set[str], triagem: dict | No
                    for (cid, m), t in triagem.items()
                    if cid in ids and t.get("estado") == "aberto" and t.get("classificacao") == "defeito_do_bot"
                    and not any(c == cid and (m == "*" or mm == m) and e == "falhou" for c, mm, e in execs)}
+    # Os casos medidos só no DeepEval (GLD-NN) não estão nos resultados do promptfoo: um defeito
+    # do bot em aberto num deles também conta para o requisito que declara essas métricas.
+    rag = _ids_metricas(req.get("metricas_rag"))
+    conhecidos |= {f"{cid} [{m}]: {t['nota']}"
+                   for (cid, m), t in triagem.items()
+                   if cid in rag and cid not in ids and t.get("estado") == "aberto"
+                   and t.get("classificacao") == "defeito_do_bot"}
     conhecidos = sorted(conhecidos)
     if falhados:
         estado = "FALHAS POR TRIAR"

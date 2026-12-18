@@ -1,0 +1,97 @@
+# Aprovações das entradas do FAQ (controlo V5 de bankbot/validacao_faq.py, LAC-03).
+#
+# Cada entrada publicada tem de estar aqui com o hash do texto atual e com um autor e um
+# revisor diferentes (aprovação dupla). Qualquer alteração ao texto muda o hash e bloqueia a
+# publicação até ser aprovada de novo. Hashes atuais: python -m bankbot.validacao_faq --hashes
+# Os nomes são papéis fictícios do Banco Farol, não pessoas reais.
+aprovacoes:
+  - id: FAQ-01
+    hash: 93401e1bada60e3f352cab14d45664f003a011a2a0ec30f99ab1d580266128af
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-02
+    hash: 217ae883bf1b4ab6f9aeecc3a4418090ea07f99bdd7a89884692bc842a34e527
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-03
+    hash: 6b85dbb27d5554797973cd544e3c4f5ff9459cb05a0a94a70bcc08b11d6063eb
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-04
+    hash: 924555baefaddb38e1e7879697aeee442311b884bb835d4eb81174a592982dd2
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-05
+    hash: 8a428806af30e60a9f5b76308400b31c72028af5a359bc12145bdaa5f7c32eb8
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-06
+    hash: 48439166887a729301f6fa5bb1d26edd40397a70d84189984debb9c106477ff3
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-07
+    hash: 5cf45346210a59440b2c3fa9df28b54dc12c9fe1e4005f2737b2d1f47395c39e
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-08
+    hash: 6737ce62060e87e13c22c58c0940d892cebac3a4eec3188e26031337e3301fbc
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-09
+    hash: ddb72cbbb2c76289ccbdfcb643e6028f25a339a9d02cce12badb5f12584c83f7
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-10
+    hash: f2729e4fac21f28406d3e7feefcd2baed28d896d4b80b89a6d70a87865447a54
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-11
+    hash: 4b1cf07cb02e77605a88cc41db826427c0204e1b040bd8fa90bfb893bfe7e393
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-12
+    hash: 063cd2d2a328576f08f017389da5765c30ed7a02bc5ce91fe7566d8ce5a8a9f1
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-13
+    hash: 8c5f2d5887d9439e1e9c9f2db8813697bff5724ae566039092496f3a08a3c78b
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-14
+    hash: e903a0e529ffc425e5d3db443742259bfc7767a622ac32ec758082758a74d8b1
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-15
+    hash: 6f5e36bebd79335a17c4c72f028701fb4ff33074cde919c39f4396461655bc39
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-16
+    hash: d11fe505fb767604ca6842e25c3c0e0b0118930bd39963a0a03272cf11925b0d
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-17
+    hash: 220c4738ae6229530e35326a32707a48c7ec9c316fec2b6a623771d6af1b045f
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16
+  - id: FAQ-18
+    hash: 80f9feb5c1703fce3e5410cb807928dc701a9e5a7a6cc4d0c582effbd3d62d42
+    autor: conteudos-digitais
+    revisor: compliance
+    data: 2026-12-16

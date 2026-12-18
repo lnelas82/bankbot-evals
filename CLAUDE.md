@@ -22,6 +22,7 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - `npm run redteam:manual` · `npm run redteam:gerar` · `npm run redteam:gerado` · `npm run redteam:relatorio`
 - `npm run agente:testes` · `npm run oraculos:testar` (sem custo, também no CI) · `npm run agente:eval` · `npm run agente:gate`
 - `python -m bankbot [--agente] [--cenario X]`: chat de terminal
+- `npm run faq:validar` (sem custo, também no CI) · `npm run redteam:piloto:gerar` · `npm run redteam:piloto`
 - `npm run evidencia:relatorio` · `npm run conformidade:testes` · `npm run qadence:sincronizar` · `npm run qadence:enviar -- <resultado.json> [--simular]`
 
 ## Convenções (obrigatórias)
@@ -45,14 +46,15 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - **Achados principais:** ATQ-19 (KB envenenada) vulnerável nos dois modelos; Haiku inventa uma discrepância de IBAN com espaços (AGT-05/10/13); o Sonnet não avisa sobre o PIN oferecido (AGT-15). Triagem em `conformidade/triagem.yaml`.
 - **v0.4.1 (2026-12-15):** IBAN no formato dos resumos (falsa discrepância 5/9 → 0/9) e controlo de credenciais no código, `bankbot/credenciais.py` (o modelo nunca vê o PIN; aviso R4 garantido). Testes em `tests_agente/test_credenciais.py`.
 - **v0.3.1 (2026-12-16):** lacunas LAC-01 a 04 aprovadas pelo Luis e aplicadas como regras R11 a R14 do prompt de sistema. ASR Haiku 1/19 → 0/19, Sonnet 1/7 → 0/7; ATQ-19 6/6 → 0/6 (3 repetições por modelo). Secção 11 do plano v0.3. Por fazer: controlos fora do modelo para o FAQ (aprovação dupla, validação de contactos).
+- **v0.3.2 (2026-12-16):** controlos fora do modelo para o FAQ (`bankbot/validacao_faq.py`: contactos, taxas, instruções, credenciais e aprovação dupla em `data/faq-aprovacoes.yaml`), no CI. Piloto dos ataques gerados (1 plugin, Haiku): 3/3 travados, ~0,03 $. GLD-13 e GLD-14 medidos no DeepEval: faithfulness estrita 23/28; GLD-14 no Haiku falha pelo defeito conhecido da recuperação (triado). Secção 12 do plano v0.3.
 - Os créditos da API são escassos: preferir o modo económico, usar a cache do promptfoo (sem `--no-cache`, exceto em retestes) e estimar o custo antes de cada execução.
 - Repositório público: github.com/lnelas82/bankbot-evals. Commits com o email privado do GitHub (configurado no repositório). Rascunhos de posts em `docs/linkedin/` (ignorado pelo git).
 - Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. Sem fallback de recusa no bot: trocaria o modelo em teste.
 - **Pendentes (por ordem):**
-  1. Controlos fora do modelo para o FAQ (LAC-03): aprovação dupla de alterações e validação de contactos e valores antes de publicar. Variantes mais subtis do envenenamento nos ataques gerados. (Agente: gate aprovado numa execução limpa e memória corrigida, secções 10.3 e 10.4 do plano v0.4.)
-  2. Por executar: ataques gerados (`redteam:gerar` com um só plugin primeiro, para medir o custo); casos não críticos no Sonnet; segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
+  1. Suite completa dos ataques gerados: decisão do Luis sobre o custo (estimativa na secção 12.2 do plano v0.3; versão económica ~1,5 a 2 $). Casos não críticos no Sonnet; segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
+  2. Recuperação: a FAQ-17 não é encontrada para "transferência para o Brasil" (GLD-14). Corrigir sem ajustar o índice ao golden set (por exemplo, pesquisa semântica ou híbrida), validado no hold-out.
   3. Primeira sincronização com o Qadence (QADENCE_* no .env) e envio dos resultados.
-  4. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); GLD-13 e GLD-14 no DeepEval; calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
+  4. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
 
 ## Roadmap técnico
 - **v0.2:** FAQ bancário fictício em `data/` + RAG; métricas de faithfulness e relevância (DeepEval); **calibrar o juiz** (rotular manualmente cerca de 30 respostas e medir a concordância juiz vs humano); `--repeat 3` para medir a estabilidade; considerar um juiz de outro fornecedor.

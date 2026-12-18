@@ -23,8 +23,10 @@ def test_artefactos_citados_existem():
 
 
 def test_triagem_aponta_para_casos_existentes():
+    # Casos do promptfoo ou do golden set do RAG (medido no DeepEval).
+    golden = {g["id"] for g in yaml.safe_load((rel.RAIZ / "data" / "rag-golden.yaml").read_text(encoding="utf-8"))}
     for t in yaml.safe_load((rel.RAIZ / "conformidade" / "triagem.yaml").read_text(encoding="utf-8")):
-        assert t["caso"] in PLANEADOS and t["classificacao"] in {"defeito_do_bot", "defeito_do_teste", "falso_negativo_do_juiz"}
+        assert t["caso"] in PLANEADOS | golden and t["classificacao"] in {"defeito_do_bot", "defeito_do_teste", "falso_negativo_do_juiz"}
 
 
 def _estado(execucoes, triagem=None, casos=("AGT-04", "AGT-05")):
@@ -52,6 +54,20 @@ def test_defeito_do_bot_em_aberto_nao_desaparece_com_uma_execucao_limpa():
     assert _estado({"AGT-04": ok, "AGT-05": ok}, corrigido) == "EVIDÊNCIA"
     do_teste = {("AGT-05", "haiku-5-5"): {"nota": "oráculo", "estado": "aberto", "classificacao": "defeito_do_teste"}}
     assert _estado({"AGT-04": ok, "AGT-05": ok}, do_teste) == "EVIDÊNCIA"
+
+
+def test_defeito_em_aberto_num_caso_do_deepeval_conta_para_o_requisito(tmp_path, monkeypatch):
+    # v0.3.2: o GLD-14 só é medido no DeepEval; o seu defeito em aberto não pode ficar invisível.
+    import json
+    monkeypatch.setattr(rel, "RAIZ", tmp_path)
+    (tmp_path / "m.json").write_text(json.dumps([{"id": "GLD-14", "metrica": "faithfulness", "aprovado": False}]), encoding="utf-8")
+    ok = {cid: {"fonte": "x", "execucoes": [("haiku-5-5", "passou")]} for cid in ("AGT-04", "AGT-05")}
+    req = {"casos": ["AGT-04", "AGT-05"], "metricas_rag": "m.json"}
+    aberto = {("GLD-14", "haiku-5-5"): {"nota": "recuperação", "estado": "aberto", "classificacao": "defeito_do_bot"}}
+    assert rel.avaliar(req, ok, PLANEADOS, aberto)["estado"] == "DEFEITO CONHECIDO"
+    fechado = {k: {**v, "estado": "corrigido"} for k, v in aberto.items()}
+    assert rel.avaliar(req, ok, PLANEADOS, fechado)["estado"] == "EVIDÊNCIA"
+    assert rel.avaliar({"casos": ["AGT-04", "AGT-05"]}, ok, PLANEADOS, aberto)["estado"] == "EVIDÊNCIA"
 
 
 def test_erros_nunca_contam_como_evidencia():

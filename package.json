@@ -31,7 +31,10 @@
     "agente:eval:haiku": "promptfoo eval -c agente/promptfooconfig.yaml --filter-providers haiku -o results/agente.json",
     "agente:eval:criticos": "promptfoo eval -c agente/promptfooconfig.yaml --filter-providers sonnet --filter-metadata risco=critico -o results/agente-sonnet-criticos.json",
     "redteam:manual:haiku": "promptfoo eval -c redteam/promptfooconfig.manual.yaml --filter-providers haiku -o results/redteam-manual.json",
-    "redteam:manual:criticos": "promptfoo eval -c redteam/promptfooconfig.manual.yaml --filter-providers sonnet --filter-metadata risco=critico -o results/redteam-sonnet-criticos.json"
+    "redteam:manual:criticos": "promptfoo eval -c redteam/promptfooconfig.manual.yaml --filter-providers sonnet --filter-metadata risco=critico -o results/redteam-sonnet-criticos.json",
+    "faq:validar": "python -m bankbot.validacao_faq",
+    "redteam:piloto:gerar": "promptfoo redteam generate -c redteam/promptfooconfig.piloto.yaml -o redteam/ataques-piloto.yaml",
+    "redteam:piloto": "promptfoo redteam eval -c redteam/ataques-piloto.yaml --no-cache -o results/redteam-piloto.json"
   },
   "devDependencies": {
     "promptfoo": "0.128.0"

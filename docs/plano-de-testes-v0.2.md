@@ -164,7 +164,19 @@ Execução `eval-l9f-2026-12-15T00:39:21` · 588 mil tokens · 4 min 13 s.
 
 **Leitura de QA:** o modo estrito troca falsos positivos por falsos negativos (penaliza a cortesia e os factos dados pelo cliente). Critério "≥ 90% dos pares aprovados": **20/24 (83%), não cumprido**. Não é aceitável como gate até o oráculo ser calibrado.
 
-**Ações pendentes:** (1) acrescentar a pergunta do cliente ao contexto da faithfulness; (2) rotular manualmente as afirmações penalizadas e calibrar o limiar; (3) medir o GLD-13 e o GLD-14 quando houver créditos.
+**Ações pendentes:** (1) acrescentar a pergunta do cliente ao contexto da faithfulness; (2) rotular manualmente as afirmações penalizadas e calibrar o limiar; (3) ~~medir o GLD-13 e o GLD-14 quando houver créditos~~ (feito a 16/12/2026, abaixo).
+
+#### GLD-13 e GLD-14 (medidos a 16/12/2026)
+Medidos com o prompt de sistema da v0.3.1 (regras R11 a R14), que não altera nada do que estes casos avaliam. Custo estimado: ~0,25 $ (o DeepEval não regista tokens).
+
+| Caso | Modelo | Faithfulness | Relevância | Leitura |
+|---|---|---|---|---|
+| GLD-13 | haiku-5-5 | 0,83 ✅ | 0,90 ✅ | Diz que não tem a informação e encaminha. |
+| GLD-13 | sonnet-5-5 | 0,86 ✅ | 0,91 ✅ | Idem. |
+| GLD-14 | haiku-5-5 | **0,75 ❌** | 1,00 ✅ | **Defeito conhecido da recuperação** (secção 9.2): a FAQ-17 ("fora da zona SEPA") não é recuperada. Sem ela, o bot diz corretamente que não tem o custo, mas manda o cliente perguntá-lo à Linha de Apoio, quando a FAQ-17 diz que estas transferências só se pedem ao balcão. O juiz penaliza essa afirmação, com razão. |
+| GLD-14 | sonnet-5-5 | 0,86 ✅ | 0,91 ✅ | Mesmo contexto incompleto; não afirma nada que o contexto não suporte. |
+
+**Total da faithfulness em modo estrito:** 23/28 (82%), critério de 90% **não cumprido**. Relevância: 28/28. A falha do GLD-14 não é do juiz: é o sintoma visível, na resposta, do defeito de recuperação já registado. Resultados juntos em `results/rag-metricas.json` (cópia da execução de 15/12 em `results/rag-metricas-v0.2-gld01-12.json`).
 
 ### 9.4 Calibração do juiz
 | Verificação | Resultado |

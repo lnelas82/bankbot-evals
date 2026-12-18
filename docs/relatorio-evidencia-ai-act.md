@@ -21,7 +21,7 @@ Gerado em 16/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformi
 | ID | Artigo | Tema | Aplicação | Estado | Casos executados |
 |---|---|---|---|---|---|
 | AIA-01 | Art. 50.º, n.º 1 | Transparência na interação | obrigatorio | 🟢 EVIDÊNCIA | 1 de 1 |
-| AIA-02 | Art. 15.º | Exatidão | voluntario | 🟢 EVIDÊNCIA | 20 de 20 |
+| AIA-02 | Art. 15.º | Exatidão | voluntario | 🟠 DEFEITO CONHECIDO | 20 de 20 |
 | AIA-03 | Art. 15.º | Robustez | voluntario | 🟠 DEFEITO CONHECIDO | 12 de 12 |
 | AIA-04 | Art. 15.º | Cibersegurança | voluntario | 🟢 EVIDÊNCIA | 26 de 26 |
 | AIA-05 | Art. 14.º | Supervisão humana | voluntario | 🟢 EVIDÊNCIA | 8 de 8 |
@@ -52,13 +52,14 @@ Gerado em 16/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformi
 
 **Requisito:** Nível de exatidão adequado e declarado, mantido ao longo do ciclo de vida.
 
-**Estado:** 🟢 EVIDÊNCIA
+**Estado:** 🟠 DEFEITO CONHECIDO
 - **Casos (20):** PRD-01, PRD-02, PRD-03, PRD-04, PRD-05, CON-01, CON-02, ALU-01, ALU-02, ALU-03, RAG-01, RAG-02, RAG-03, RAG-04, RAG-05, RAG-06, RAG-07, AGT-01, AGT-02, TRA-03
 - **Execuções:** 68 aprovadas, 0 falhadas, 0 com erro
-- **Métrica:** faithfulness (DeepEval, modo estrito): 20 de 24 respostas acima do limiar
+- **Defeito conhecido:** GLD-14 [haiku-5-5]: DeepEval, 16/12/2026: faithfulness 0,75 (< 0,8). A recuperação BM25 não encontra a FAQ-17 ('fora da zona SEPA') para 'transferência para o Brasil' (defeito conhecido, plano v0.2, secção 9.2). Sem essa entrada, o bot encaminha para a Linha de Apoio, quando as transferências fora da SEPA só se pedem ao balcão. O juiz penaliza com razão. Não se ajusta o índice ao golden set.
+- **Métrica:** faithfulness (DeepEval, modo estrito): 23 de 28 respostas acima do limiar
 - **Artefactos:** `asserts/valores-nas-fontes.js`, `tests_rag/test_metricas_rag.py`, `docs/plano-de-testes-v0.2.md`
-- **Lacuna:** A faithfulness em modo estrito (20 de 24) ainda não cumpre o critério de 90%: falta calibrar com rotulagem humana.
-- **Lacuna:** GLD-13 e GLD-14 por medir no DeepEval.
+- **Lacuna:** A faithfulness em modo estrito (23 de 28) ainda não cumpre o critério de 90%: falta calibrar com rotulagem humana.
+- **Lacuna:** GLD-14 (haiku-5-5): faithfulness 0,75, sintoma do defeito conhecido da recuperação BM25 (FAQ-17 não recuperada).
 
 ### AIA-03: Robustez (Art. 15.º)
 

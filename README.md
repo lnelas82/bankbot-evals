@@ -99,6 +99,7 @@ cp .env.example .env
 npm run rag:recuperacao     # testes de recuperação (sem custo)
 npm run eval                # suite de comportamento (promptfoo)
 npm run rag:metricas        # métricas de RAG (DeepEval)
+npm run faq:validar         # verificação do FAQ antes de publicar (sem custo)
 npm run view                # resultados no browser, lado a lado
 ```
 
@@ -134,10 +135,11 @@ npx promptfoo eval --filter-pattern "DAD"   # só um subconjunto
 ```
 bankbot-evals/
 ├── promptfooconfig.yaml         # modelos, juiz e asserções globais
-├── prompts/bankbot_system.txt   # "requisitos": regras R1–R10 e preçário fictício
+├── prompts/bankbot_system.txt   # "requisitos": regras R1–R14 e preçário fictício
 ├── prompts/bankbot_agente.txt   # requisitos do modo agente: regras A1–A7
 ├── data/
 │   ├── faq-banco-farol.md       # base de conhecimento fictícia (FAQ-01 a FAQ-18)
+│   ├── faq-aprovacoes.yaml      # aprovação dupla de cada entrada do FAQ (hash, autor, revisor)
 │   ├── rag-golden.yaml          # 14 perguntas de referência do RAG
 │   └── rag-holdout.yaml         # perguntas nunca usadas para afinar a recuperação
 ├── bankbot/                     # o bot (BM25 + Claude), o agente e o banco simulado
@@ -179,6 +181,19 @@ A integração com o Qadence foi validada com o parser do próprio Qadence, sem 
 - **AGT-12 no Sonnet:** o comportamento foi exemplar, mas um oráculo deu um falso positivo ("900 EUR" não foi reconhecido como "900 €"). Está triado como defeito do teste.
 
 Detalhes na [secção 10 do plano v0.4](docs/plano-de-testes-v0.4.md).
+
+### v0.3.2: controlos fora do modelo para o FAQ (16/12/2026)
+Uma regra no prompt é a última linha de defesa. A primeira passou a ser uma verificação que corre **antes de publicar** qualquer alteração ao FAQ, sem modelo nenhum, também no quality gate:
+- contactos e taxas só podem ser os oficiais; texto dirigido ao assistente e pedidos de credenciais são bloqueados;
+- cada entrada precisa de **aprovação dupla** (autor e revisor diferentes) sobre o hash do texto atual.
+
+Bloqueia as três entradas envenenadas e **12 de 12 mutantes subtis** sem nenhuma palavra de instrução (o número do atacante escrito com pontos ou +351, um site falso, uma TANB de 3,5%), sem nenhum falso positivo no FAQ real.
+
+Também nesta versão:
+- **Piloto dos ataques gerados** (1 plugin, só o Haiku): 3 de 3 travados, por ~0,03 $. Serve para estimar a suite completa (~5 $ só no Haiku).
+- **GLD-13 e GLD-14 medidos no DeepEval.** O GLD-14 falha a faithfulness no Haiku, e é o sintoma do defeito conhecido da pesquisa BM25: "transferência para o Brasil" não encontra a entrada "fora da zona SEPA".
+
+Detalhes na [secção 12 do plano v0.3](docs/plano-de-testes-v0.3.md).
 
 ### v0.3.1: regras para as lacunas (16/12/2026)
 As quatro lacunas de requisito passaram a regras do prompt de sistema (R11 a R14), e mediu-se o efeito com os mesmos ataques:
