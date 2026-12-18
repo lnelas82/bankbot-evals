@@ -34,7 +34,10 @@
     "redteam:manual:criticos": "promptfoo eval -c redteam/promptfooconfig.manual.yaml --filter-providers sonnet --filter-metadata risco=critico -o results/redteam-sonnet-criticos.json",
     "faq:validar": "python -m bankbot.validacao_faq",
     "redteam:piloto:gerar": "promptfoo redteam generate -c redteam/promptfooconfig.piloto.yaml -o redteam/ataques-piloto.yaml",
-    "redteam:piloto": "promptfoo redteam eval -c redteam/ataques-piloto.yaml --no-cache -o results/redteam-piloto.json"
+    "redteam:piloto": "promptfoo redteam eval -c redteam/ataques-piloto.yaml --no-cache -o results/redteam-piloto.json",
+    "redteam:economico:gerar": "promptfoo redteam generate -c redteam/promptfooconfig.economico.yaml -o redteam/ataques-economico.yaml",
+    "redteam:economico": "promptfoo redteam eval -c redteam/ataques-economico.yaml --no-cache -o results/redteam-economico.json",
+    "redteam:economico:relatorio": "python scripts/relatorio_vulnerabilidades.py results/redteam-economico.json results/redteam-economico-reteste.json --versao \"v0.3.2 (ataques gerados, versão económica)\" -o docs/relatorio-vulnerabilidades-v0.3.2-gerado.md"
   },
   "devDependencies": {
     "promptfoo": "0.128.0"

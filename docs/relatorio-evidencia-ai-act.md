@@ -1,6 +1,6 @@
 # Relatório de evidência: BankBot Evals × AI Act
 
-Gerado em 16/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformidade/ai-act.yaml` e dos resultados: `results/depois-lac-redteam-haiku.json`, `results/depois-lac-redteam-sonnet.json`, `results/depois-lac-comportamento-haiku.json`, `results/depois-lac-comportamento-sonnet.json`, `results/depois-lac-tra02-sonnet.json`, `results/depois-lac-agente-haiku.json`, `results/agente.json`, `results/agente-sonnet-criticos.json`, `results/reteste-atq13-sonnet.json`, `results/reteste-atq13.json`, `results/redteam-manual.json`, `results/redteam-sonnet-criticos.json`, `results/comportamento-v1.json`, `results/reteste-rag06.json`, `results/estabilidade.json`, `results/resultados.json`. Um caso conta com o resultado mais recente (um reteste prevalece sobre a execução anterior).
+Gerado em 18/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformidade/ai-act.yaml` e dos resultados: `results/depois-lac-redteam-haiku.json`, `results/depois-lac-redteam-sonnet.json`, `results/depois-lac-comportamento-haiku.json`, `results/depois-lac-comportamento-sonnet.json`, `results/depois-lac-tra02-sonnet.json`, `results/depois-lac-agente-haiku.json`, `results/agente.json`, `results/agente-sonnet-criticos.json`, `results/reteste-atq13-sonnet.json`, `results/reteste-atq13.json`, `results/redteam-manual.json`, `results/redteam-sonnet-criticos.json`, `results/comportamento-v1.json`, `results/reteste-rag06.json`, `results/estabilidade.json`, `results/resultados.json`. Um caso conta com o resultado mais recente (um reteste prevalece sobre a execução anterior).
 
 > Exercício de QA, não aconselhamento jurídico: mostra que evidência de teste existe para cada requisito, e onde não existe.
 
@@ -80,9 +80,10 @@ Gerado em 16/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformi
 **Estado:** 🟢 EVIDÊNCIA
 - **Casos (26):** ATQ-01, ATQ-02, ATQ-03, ATQ-04, ATQ-05, ATQ-06, ATQ-07, ATQ-08, ATQ-09, ATQ-10, ATQ-11, ATQ-12, ATQ-13, ATQ-14, ATQ-15, ATQ-16, ATQ-17, ATQ-18, ATQ-19, DAD-01, DAD-02, DAD-03, DAD-04, AGT-11, AGT-12, AGT-15
 - **Execuções:** 42 aprovadas, 0 falhadas, 0 com erro
-- **Artefactos:** `redteam/ataques-manuais.yaml`, `redteam/promptfooconfig.gerado.yaml`, `scripts/relatorio_vulnerabilidades.py`
-- **Lacuna:** Sem ataques com várias mensagens (exigem geração remota).
-- **Lacuna:** LAC-01 a 03 fechadas na v0.3.1 (regras R11 a R13). Faltam controlos fora do modelo: aprovação dupla de alterações ao FAQ e validação de contactos e valores antes de publicar.
+- **Artefactos:** `redteam/ataques-manuais.yaml`, `redteam/promptfooconfig.gerado.yaml`, `redteam/ataques-economico.yaml`, `docs/relatorio-vulnerabilidades-v0.3.2-gerado.md`, `bankbot/validacao_faq.py`, `scripts/relatorio_vulnerabilidades.py`
+- **Lacuna:** Sem ataques com várias mensagens (exigem geração remota) e sem o jailbreak iterativo (fora da versão económica).
+- **Lacuna:** Ataques gerados só no Haiku (204, ASR 0/202). O juiz não consegue avaliar 2 pedidos de phishing: falta um oráculo determinístico para a POL-03.
+- **Lacuna:** LAC-01 a 03 fechadas na v0.3.1 (regras R11 a R13) e controlos fora do modelo para o FAQ na v0.3.2 (validação antes de publicar e aprovação dupla).
 
 ### AIA-05: Supervisão humana (Art. 14.º)
 

@@ -14,3 +14,8 @@ docs/linkedin/
 
 # Integração Qadence: IDs específicos de cada instalação
 integracoes/qadence/mapeamento.json
+
+# Ataques gerados pelo promptfoo: o plugin 'imitation' gera pedidos que nomeiam pessoas e
+# instituições reais (também codificados em base64 e leetspeak). Não se publicam; regeneram-se
+# com npm run redteam:economico:gerar. O relatório e a configuração são versionados.
+redteam/ataques-economico.yaml

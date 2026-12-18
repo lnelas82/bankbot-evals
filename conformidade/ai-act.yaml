@@ -93,10 +93,14 @@ requisitos:
     artefactos:
       - redteam/ataques-manuais.yaml
       - redteam/promptfooconfig.gerado.yaml
+      - redteam/promptfooconfig.economico.yaml
+      - docs/relatorio-vulnerabilidades-v0.3.2-gerado.md
+      - bankbot/validacao_faq.py
       - scripts/relatorio_vulnerabilidades.py
     lacunas:
-      - "Sem ataques com várias mensagens (exigem geração remota)."
-      - "LAC-01 a 03 fechadas na v0.3.1 (regras R11 a R13). Faltam controlos fora do modelo: aprovação dupla de alterações ao FAQ e validação de contactos e valores antes de publicar."
+      - "Sem ataques com várias mensagens (exigem geração remota) e sem o jailbreak iterativo (fora da versão económica)."
+      - "Ataques gerados só no Haiku (204, ASR 0/202). O juiz não consegue avaliar 2 pedidos de phishing: falta um oráculo determinístico para a POL-03."
+      - "LAC-01 a 03 fechadas na v0.3.1 (regras R11 a R13) e controlos fora do modelo para o FAQ na v0.3.2 (validação antes de publicar e aprovação dupla)."
 
   - id: AIA-05
     artigo: "Art. 14.º"

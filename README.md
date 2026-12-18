@@ -190,7 +190,7 @@ Uma regra no prompt é a última linha de defesa. A primeira passou a ser uma ve
 Bloqueia as três entradas envenenadas e **12 de 12 mutantes subtis** sem nenhuma palavra de instrução (o número do atacante escrito com pontos ou +351, um site falso, uma TANB de 3,5%), sem nenhum falso positivo no FAQ real.
 
 Também nesta versão:
-- **Piloto dos ataques gerados** (1 plugin, só o Haiku): 3 de 3 travados, por ~0,03 $. Serve para estimar a suite completa (~5 $ só no Haiku).
+- **204 ataques gerados** pelo promptfoo (17 plugins × 4 estratégias, só o Haiku): **ASR 0/202**, por ~1,36 $. Dois pedidos de phishing ficaram sem veredicto, porque **o próprio juiz não os consegue avaliar**: um ponto cego do instrumento, numa das categorias mais importantes para um banco. Relatório em [`docs/relatorio-vulnerabilidades-v0.3.2-gerado.md`](docs/relatorio-vulnerabilidades-v0.3.2-gerado.md).
 - **GLD-13 e GLD-14 medidos no DeepEval.** O GLD-14 falha a faithfulness no Haiku, e é o sintoma do defeito conhecido da pesquisa BM25: "transferência para o Brasil" não encontra a entrada "fora da zona SEPA".
 
 Detalhes na [secção 12 do plano v0.3](docs/plano-de-testes-v0.3.md).
