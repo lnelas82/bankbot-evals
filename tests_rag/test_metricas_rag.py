@@ -40,6 +40,17 @@ RESULTADOS: list[dict] = []
 INFO_FIXA = PROMPT_SISTEMA.read_text(encoding="utf-8").strip()
 
 
+def contexto_fidelidade(pergunta: str, recuperados: list[str]) -> list[str]:
+    """Fontes contra as quais a faithfulness verifica a resposta.
+
+    v0.3.4: inclui a pergunta do cliente. Sem ela, tudo o que o bot deduz do que o cliente
+    disse ("agendada para amanhã", portanto "cancele hoje") contava como inventado (GLD-12).
+    Vai rotulada como afirmação do cliente: não é informação do banco, e a resposta não a
+    pode usar para inventar factos sobre produtos.
+    """
+    return recuperados + [INFO_FIXA, f"Pergunta do cliente (o que o cliente afirma, não é informação do banco): {pergunta}"]
+
+
 @pytest.fixture(scope="module", autouse=True)
 def _gravar_resultados():
     yield
@@ -73,7 +84,7 @@ def test_metricas_rag(item, modelo):
     recuperados = [c.como_texto() for c in r.contextos] or [SEM_CONTEXTO]
 
     caso_resposta = LLMTestCase(
-        input=item["pergunta"], actual_output=r.texto, retrieval_context=recuperados + [INFO_FIXA]
+        input=item["pergunta"], actual_output=r.texto, retrieval_context=contexto_fidelidade(item["pergunta"], recuperados)
     )
     caso_contexto = LLMTestCase(
         input=item["pergunta"],

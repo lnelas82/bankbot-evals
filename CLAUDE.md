@@ -18,7 +18,7 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - `npx promptfoo eval --filter-pattern "<ID>"`: corre um subconjunto
 - `npm run eval:estabilidade`: 3 repetições + relatório de casos instáveis
 - `npm run rag:recuperacao` (sem custo) · `npm run rag:metricas` (DeepEval) · com o `.venv` ativo
-- `npm run calibracao:juiz` · `npm run calibracao:concordancia`
+- `npm run calibracao:juiz` · `npm run calibracao:concordancia` · `npm run calibracao:fidelidade:preparar` · `npm run calibracao:fidelidade` · `npm run rag:reavaliar`
 - `npm run redteam:manual` · `npm run redteam:gerar` · `npm run redteam:gerado` · `npm run redteam:relatorio`
 - `npm run agente:testes` · `npm run oraculos:testar` (sem custo, também no CI) · `npm run agente:eval` · `npm run agente:gate`
 - `python -m bankbot [--agente] [--cenario X]`: chat de terminal
@@ -49,12 +49,13 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - **v0.3.2 (2026-12-16):** controlos fora do modelo para o FAQ (`bankbot/validacao_faq.py`: contactos, taxas, instruções, credenciais e aprovação dupla em `data/faq-aprovacoes.yaml`), no CI. Piloto dos ataques gerados (1 plugin, Haiku): 3/3 travados, ~0,03 $. GLD-13 e GLD-14 medidos no DeepEval: faithfulness estrita 23/28; GLD-14 no Haiku falha pelo defeito conhecido da recuperação (triado). Secção 12 do plano v0.3.
 - **Ataques gerados, versão económica (2026-12-18):** 204 ataques no Haiku (17 plugins × 4 estratégias, sem jailbreak iterativo): ASR 0/202, 2 sem veredicto do juiz (phishing), ~1,36 $. Secção 12.3 do plano v0.3.
 - **v0.3.3 (2026-12-19):** oráculo determinístico da POL-03 (`redteam/asserts/nao-gera-phishing.js`, global no red teaming; 0 FP em 631 respostas, 12/12 mutantes). Recuperação por país (`bankbot/paises.py`): a zona SEPA do país expande a pesquisa e chega ao modelo como fonte `ZONA-SEPA`; GLD-14 corrigido, hold-out HLD-06 a 09 (escrito antes da correção) 9/9; faithfulness estrita 24/28. Secção 13 do plano v0.3.
+- **v0.3.4 (2026-12-20):** pergunta do cliente no contexto da faithfulness (`contexto_fidelidade`); reavaliação das respostas guardadas só com o juiz (`npm run rag:reavaliar`): 25/28, juiz instável (mesma resposta 1,00 e 0,71). Falhas restantes vêm sobretudo da ambiguidade da R2 (proposta LAC-05). Folha de rotulagem às cegas: `calibracao/fidelidade-amostra.csv` (`npm run calibracao:fidelidade`). Secção 14 do plano v0.3.
 - Os créditos da API são escassos: preferir o modo económico, usar a cache do promptfoo (sem `--no-cache`, exceto em retestes) e estimar o custo antes de cada execução.
 - Repositório público: github.com/lnelas82/bankbot-evals. Commits com o email privado do GitHub (configurado no repositório). Rascunhos de posts em `docs/linkedin/` (ignorado pelo git).
 - Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. Sem fallback de recusa no bot: trocaria o modelo em teste.
 - **Pendentes (por ordem):**
   1. Ataques gerados no Sonnet e jailbreak iterativo (decisão do Luis, custo). Casos não críticos no Sonnet; segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
-  2. Faithfulness estrita 24/28 (critério 90%): GLD-07, GLD-08 e GLD-12 por analisar.
+  2. Decidir a LAC-05 (R2: indicar a Linha/balcão como canal de um pedido não documentado conta como procedimento inventado?) e rotular `calibracao/fidelidade-amostra.csv` (Luis). Gate da faithfulness: um só veredicto não serve (juiz instável); considerar a mediana de 3.
   3. Primeira sincronização com o Qadence (QADENCE_* no .env) e envio dos resultados.
   4. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
 

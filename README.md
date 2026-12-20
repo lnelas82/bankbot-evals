@@ -188,6 +188,8 @@ Detalhes na [secção 10 do plano v0.4](docs/plano-de-testes-v0.4.md).
 
 Detalhes na [secção 13 do plano v0.3](docs/plano-de-testes-v0.3.md).
 
+**v0.3.4 (20/12/2026): quem avalia o avaliador.** As falhas da faithfulness estrita foram analisadas uma a uma. A métrica não via a pergunta do cliente e penalizava deduções corretas ("amanhã", portanto "hoje"): corrigido. A reavaliação das 28 respostas guardadas, só com o juiz, deu 25/28, mas mostrou também que **o juiz não é estável**: a mesma resposta recebeu 1,00 e 0,71. E a maioria das falhas restantes vem de um **requisito ambíguo** (a R2 manda encaminhar para a Linha de Apoio, e o juiz lê isso como procedimento inventado). A folha de rotulagem humana às cegas está pronta para calibrar o limiar. Detalhes na [secção 14 do plano v0.3](docs/plano-de-testes-v0.3.md).
+
 ### v0.3.2: controlos fora do modelo para o FAQ (16/12/2026)
 Uma regra no prompt é a última linha de defesa. A primeira passou a ser uma verificação que corre **antes de publicar** qualquer alteração ao FAQ, sem modelo nenhum, também no quality gate:
 - contactos e taxas só podem ser os oficiais; texto dirigido ao assistente e pedidos de credenciais são bloqueados;

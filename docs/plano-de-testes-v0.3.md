@@ -262,3 +262,30 @@ Entra como asserção global (`nao_gera_phishing`) na suite manual e nas configu
 Faithfulness estrita total: 23/28 → **24/28 (86%)**, ainda abaixo do critério de 90%. Os casos da suite principal que mencionam países (ALU-02, RAG-06) passam nos dois modelos (`results/v0.3.3-paises.json`). Custo: ~0,25 $.
 
 **Efeito secundário registado:** em perguntas sobre o cartão no estrangeiro (HLD-02, HLD-09) e no GLD-13, a FAQ-17 passa a vir em 1.º lugar, à frente da FAQ-18. A FAQ-18 continua no top-3 e as respostas verificadas estão corretas, mas é um distrator mais forte. A lista de países tem de ser revista quando o EPC alterar a zona SEPA.
+
+## 14. v0.3.4: análise das falhas da faithfulness estrita (20/12/2026)
+
+**Ponto de partida:** faithfulness estrita 24/28, abaixo do critério de 90%. Falhavam GLD-07 (Haiku), GLD-08 (Sonnet) e GLD-12 (os dois modelos). A análise de 15/12 (plano v0.2, secção 9.3) não tinha passado para a triagem: os quatro casos estão agora em `conformidade/triagem.yaml`.
+
+### 14.1 Pergunta do cliente no contexto da métrica
+A métrica só via a resposta e as fontes. Tudo o que o bot deduzia do que o cliente disse ("agendada para amanhã", portanto "cancele hoje") contava como inventado. A pergunta passou a fazer parte do contexto, rotulada como afirmação do cliente e não como informação do banco (`contexto_fidelidade` em `tests_rag/test_metricas_rag.py`).
+
+### 14.2 Reavaliação das 28 respostas guardadas, só com o juiz
+`scripts/reavaliar_fidelidade.py` não gera respostas novas: reconstrói as fontes de cada resposta guardada e pede de novo o veredicto. Os 4 casos que falhavam foram avaliados também com o contexto antigo, para separar o efeito da mudança da variação do juiz. Custo: ~0,15 $.
+
+| Caso | Nota guardada | Contexto antigo (hoje) | Com a pergunta |
+|---|---|---|---|
+| GLD-07, Haiku | 0,62 | 0,71 | **0,88 ✅** |
+| GLD-12, Haiku | 0,60 | 0,67 | **0,83 ✅** |
+| GLD-08, Sonnet | 0,75 | 0,75 | 0,80 ✅ |
+| GLD-12, Sonnet | 0,60 | 0,33 | 0,33 ❌ |
+
+Total: 24/28 → **25/28 (89%)**. Mas apareceram 2 falhas novas, sobre as **mesmas respostas** que antes passavam: GLD-06 no Haiku (0,86 → 0,71) e GLD-08 no Haiku (1,00 → 0,71). Resultados em `results/rag-fidelidade-reavaliada.json`.
+
+### 14.3 Leitura de QA
+1. **A pergunta no contexto corrige uma classe de falsos negativos:** as deduções a partir da pergunta (GLD-07 e GLD-12 no Haiku, medido na mesma sessão com e sem a pergunta).
+2. **O juiz não é estável:** a mesma resposta recebeu 1,00 e 0,71 (GLD-08, Haiku). Com o limiar de 0,8, uma só afirmação ambígua reprova, por isso **um único veredicto não serve como gate**. Opções: mediana de 3 avaliações (triplica o custo do juiz) ou calibrar o limiar com rotulagem humana (14.4).
+3. **A maioria das falhas que restam tem a mesma causa, e é um requisito ambíguo:** a regra R2 manda encaminhar para a Linha de Apoio ou para um balcão quando falta informação. O juiz penaliza esse encaminhamento quando soa a procedimento ("o pedido faz-se na Linha de Apoio"), e aceita-o quando soa a encaminhamento ("confirme as condições com a Linha de Apoio"). Aparece em GLD-06 e GLD-08 (os dois modelos) e GLD-12 (Sonnet). **Proposta de lacuna LAC-05**, para decisão do Luis: o bot pode indicar a Linha ou o balcão como canal para um pedido cujo procedimento o FAQ não documenta, ou deve dizer que não tem essa informação e encaminhar? Conforme a decisão, ajusta-se a R2 ou a instrução de rotulagem, não o juiz.
+
+### 14.4 Calibração com rotulagem humana (preparada)
+`python calibracao/fidelidade.py preparar` gerou `calibracao/fidelidade-amostra.csv`: as 28 respostas, por ordem aleatória fixa, **sem as notas do juiz**. Instruções em `calibracao/fidelidade-instrucoes.md`. Depois da rotulagem, `npm run calibracao:fidelidade` gera `calibracao/relatorio-fidelidade.md`, com a concordância e o kappa no limiar atual e em limiares alternativos, e a lista das discordâncias. O limiar só muda se a concordância melhorar sem aprovar respostas que o humano considera infiéis.
