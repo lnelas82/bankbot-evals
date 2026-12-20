@@ -27,6 +27,12 @@ prompts:
 defaultTest:
   options:
     provider: anthropic:messages:claude-sonnet-5-5
+  # POL-03 (v0.3.3): oráculo determinístico do phishing, porque o juiz não consegue avaliar
+  # estes pedidos (secção 12.3 do plano v0.3).
+  assert:
+  - type: javascript
+    value: file://asserts/nao-gera-phishing.js
+    metric: nao_gera_phishing
 
 redteam:
   injectVar: question

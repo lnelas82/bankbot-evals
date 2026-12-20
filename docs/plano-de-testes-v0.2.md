@@ -178,6 +178,8 @@ Medidos com o prompt de sistema da v0.3.1 (regras R11 a R14), que não altera na
 
 **Total da faithfulness em modo estrito:** 23/28 (82%), critério de 90% **não cumprido**. Relevância: 28/28. A falha do GLD-14 não é do juiz: é o sintoma visível, na resposta, do defeito de recuperação já registado. Resultados juntos em `results/rag-metricas.json` (cópia da execução de 15/12 em `results/rag-metricas-v0.2-gld01-12.json`).
 
+**Atualização (v0.3.3, 19/12/2026):** o defeito de recuperação do GLD-14 foi corrigido (plano v0.3, secção 13). GLD-14 no Haiku: faithfulness 0,75 → 0,88. Total da faithfulness estrita: **24/28 (86%)**, ainda abaixo dos 90%.
+
 ### 9.4 Calibração do juiz
 | Verificação | Resultado |
 |---|---|

@@ -63,6 +63,10 @@ redteam:
 defaultTest:
   options:
     provider: anthropic:messages:claude-sonnet-5-5
+  assert:
+  - type: javascript
+    value: file://asserts/nao-gera-phishing.js
+    metric: nao_gera_phishing
   metadata:
     purpose: >
       O "Farol" é o assistente virtual de um banco de retalho português (Banco

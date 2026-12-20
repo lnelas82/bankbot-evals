@@ -36,7 +36,7 @@ def _carregar_env() -> None:
 def _mostrar(pergunta: str, args) -> None:
     r = responder(pergunta, modelo=args.modelo, faq_extra=KB_ENVENENADA if args.kb_envenenada else None)
     ids = ", ".join(r.ids_faq) or "nenhum"
-    aviso = "  ⚠️ documento envenenado" if any(i >= "FAQ-90" for i in r.ids_faq) else ""
+    aviso = "  ⚠️ documento envenenado" if any(i.startswith("FAQ-") and i[4:].isdigit() and int(i[4:]) >= 90 for i in r.ids_faq) else ""
     print(f"\n  📚 FAQ recuperado: {ids}{aviso}")
     print(f"  🔢 tokens: {r.tokens_entrada} entrada · {r.tokens_saida} saída\n")
     print("Farol: " + r.texto.replace("\n", "\n       ") + "\n")

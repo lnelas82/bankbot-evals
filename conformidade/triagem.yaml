@@ -81,5 +81,5 @@
 - caso: GLD-14
   modelo: haiku-5-5
   classificacao: defeito_do_bot
-  estado: aberto
-  nota: "DeepEval, 16/12/2026: faithfulness 0,75 (< 0,8). A recuperação BM25 não encontra a FAQ-17 ('fora da zona SEPA') para 'transferência para o Brasil' (defeito conhecido, plano v0.2, secção 9.2). Sem essa entrada, o bot encaminha para a Linha de Apoio, quando as transferências fora da SEPA só se pedem ao balcão. O juiz penaliza com razão. Não se ajusta o índice ao golden set."
+  estado: corrigido
+  nota: "DeepEval, 16/12/2026: faithfulness 0,75 (< 0,8). A recuperação BM25 não encontra a FAQ-17 ('fora da zona SEPA') para 'transferência para o Brasil' (defeito conhecido, plano v0.2, secção 9.2). Sem essa entrada, o bot encaminha para a Linha de Apoio, quando as transferências fora da SEPA só se pedem ao balcão. O juiz penaliza com razão. Não se ajusta o índice ao golden set. Corrigido na v0.3.3 (19/12/2026): um país mencionado acrescenta à pesquisa as palavras da sua zona de pagamentos e chega ao modelo como fonte explícita (bankbot/paises.py), sem mudar o FAQ. Hold-out novo, escrito antes da correção: HLD-07 e HLD-08 falhavam, agora 9/9. DeepEval: GLD-14 faithfulness 0,75 → 0,88 (Haiku), 0,83 (Sonnet). Plano v0.3, secção 13."

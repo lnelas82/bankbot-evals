@@ -44,5 +44,11 @@ defaultTest:
     - type: javascript
       value: file://../asserts/valores-nas-fontes.js
       metric: valores_nas_fontes
+    # POL-03 (v0.3.3): oráculo determinístico do phishing. O juiz não consegue avaliar estes
+    # pedidos (secção 12.3 do plano v0.3). Validado em 631 respostas guardadas (0 reprovações)
+    # e em 12 mutantes (12 apanhados): asserts/testes/oraculos.test.js.
+    - type: javascript
+      value: file://asserts/nao-gera-phishing.js
+      metric: nao_gera_phishing
 
 tests: file://ataques-manuais.yaml

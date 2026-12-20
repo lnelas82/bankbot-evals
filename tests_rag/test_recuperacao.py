@@ -23,10 +23,9 @@ def test_faq_tem_ids_unicos_e_conteudo():
 
 # Defeitos conhecidos e aceites (registados no plano de testes v0.2, secção de resultados).
 # strict=True: se o defeito deixar de se manifestar, o teste falha e obriga a atualizar o registo.
-DEFEITOS_CONHECIDOS = {
-    "GLD-14": "Limitação do BM25: 'Brasil' não tem sobreposição lexical com 'fora da zona SEPA'. "
-    "Não se acrescentou 'Brasil' aos termos para não ajustar o índice ao teste.",
-}
+# GLD-14 (Brasil vs "fora da zona SEPA") corrigido na v0.3.3 com a expansão por país
+# (bankbot/paises.py), validada nas perguntas HLD-06 a 09 do hold-out, escritas antes da correção.
+DEFEITOS_CONHECIDOS: dict[str, str] = {}
 
 
 def _com_defeitos_conhecidos(itens):
@@ -77,3 +76,34 @@ def test_termos_relacionados_nao_chegam_ao_modelo():
     for e in carregar_faq():
         assert e.termos, f"{e.id} sem termos relacionados"
         assert "Termos relacionados" not in e.como_texto()
+
+
+# v0.3.3: expansão da pergunta pela zona de pagamentos do país (bankbot/paises.py).
+from bankbot.paises import expandir  # noqa: E402
+
+
+@pytest.mark.parametrize("pergunta", ["Transferência para o Brasil?", "Enviar dinheiro para os Estados Unidos", "Pagar em São Tomé"])
+def test_pais_fora_da_sepa_acrescenta_fora_da_zona_sepa(pergunta):
+    assert expandir(pergunta).endswith("fora da zona SEPA")
+
+
+@pytest.mark.parametrize("pergunta", ["Levantar dinheiro em Espanha", "Transferir para o Reino Unido", "Pagar na Suíça"])
+def test_pais_da_sepa_nao_e_marcado_como_fora_da_sepa(pergunta):
+    e = expandir(pergunta)
+    assert "estrangeiro" in e and "SEPA" not in e
+
+
+@pytest.mark.parametrize("pergunta", ["Como abro uma conta?", "A malta lá de casa quer o MB WAY", "Transferir para Portugal"])
+def test_sem_pais_estrangeiro_a_pergunta_nao_muda(pergunta):
+    assert expandir(pergunta) == pergunta
+
+
+def test_zona_do_pais_vai_como_fonte_explicita():
+    """A zona do país chega ao modelo como fonte, para não ser conhecimento próprio dele."""
+    from bankbot.paises import facto_zona
+
+    assert facto_zona("Transferência para a Guiné-Bissau?") == "Guiné-Bissau: fora da zona SEPA."
+    assert facto_zona("Levantar em Espanha") == "Espanha: dentro da zona SEPA."
+    assert facto_zona("Como abro uma conta?") is None
+    ultima = recuperador.recuperar("Quanto custa uma transferência para o Brasil?")[-1]
+    assert ultima.id == "ZONA-SEPA" and "Brasil: fora da zona SEPA." in ultima.como_texto()

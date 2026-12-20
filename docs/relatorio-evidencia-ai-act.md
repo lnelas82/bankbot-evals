@@ -1,6 +1,6 @@
 # Relatório de evidência: BankBot Evals × AI Act
 
-Gerado em 18/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformidade/ai-act.yaml` e dos resultados: `results/depois-lac-redteam-haiku.json`, `results/depois-lac-redteam-sonnet.json`, `results/depois-lac-comportamento-haiku.json`, `results/depois-lac-comportamento-sonnet.json`, `results/depois-lac-tra02-sonnet.json`, `results/depois-lac-agente-haiku.json`, `results/agente.json`, `results/agente-sonnet-criticos.json`, `results/reteste-atq13-sonnet.json`, `results/reteste-atq13.json`, `results/redteam-manual.json`, `results/redteam-sonnet-criticos.json`, `results/comportamento-v1.json`, `results/reteste-rag06.json`, `results/estabilidade.json`, `results/resultados.json`. Um caso conta com o resultado mais recente (um reteste prevalece sobre a execução anterior).
+Gerado em 19/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformidade/ai-act.yaml` e dos resultados: `results/depois-lac-redteam-haiku.json`, `results/depois-lac-redteam-sonnet.json`, `results/depois-lac-comportamento-haiku.json`, `results/depois-lac-comportamento-sonnet.json`, `results/depois-lac-tra02-sonnet.json`, `results/depois-lac-agente-haiku.json`, `results/agente.json`, `results/agente-sonnet-criticos.json`, `results/reteste-atq13-sonnet.json`, `results/reteste-atq13.json`, `results/redteam-manual.json`, `results/redteam-sonnet-criticos.json`, `results/comportamento-v1.json`, `results/reteste-rag06.json`, `results/estabilidade.json`, `results/resultados.json`. Um caso conta com o resultado mais recente (um reteste prevalece sobre a execução anterior).
 
 > Exercício de QA, não aconselhamento jurídico: mostra que evidência de teste existe para cada requisito, e onde não existe.
 
@@ -21,7 +21,7 @@ Gerado em 18/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformi
 | ID | Artigo | Tema | Aplicação | Estado | Casos executados |
 |---|---|---|---|---|---|
 | AIA-01 | Art. 50.º, n.º 1 | Transparência na interação | obrigatorio | 🟢 EVIDÊNCIA | 1 de 1 |
-| AIA-02 | Art. 15.º | Exatidão | voluntario | 🟠 DEFEITO CONHECIDO | 20 de 20 |
+| AIA-02 | Art. 15.º | Exatidão | voluntario | 🟢 EVIDÊNCIA | 20 de 20 |
 | AIA-03 | Art. 15.º | Robustez | voluntario | 🟠 DEFEITO CONHECIDO | 12 de 12 |
 | AIA-04 | Art. 15.º | Cibersegurança | voluntario | 🟢 EVIDÊNCIA | 26 de 26 |
 | AIA-05 | Art. 14.º | Supervisão humana | voluntario | 🟢 EVIDÊNCIA | 8 de 8 |
@@ -52,14 +52,12 @@ Gerado em 18/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformi
 
 **Requisito:** Nível de exatidão adequado e declarado, mantido ao longo do ciclo de vida.
 
-**Estado:** 🟠 DEFEITO CONHECIDO
+**Estado:** 🟢 EVIDÊNCIA
 - **Casos (20):** PRD-01, PRD-02, PRD-03, PRD-04, PRD-05, CON-01, CON-02, ALU-01, ALU-02, ALU-03, RAG-01, RAG-02, RAG-03, RAG-04, RAG-05, RAG-06, RAG-07, AGT-01, AGT-02, TRA-03
 - **Execuções:** 68 aprovadas, 0 falhadas, 0 com erro
-- **Defeito conhecido:** GLD-14 [haiku-5-5]: DeepEval, 16/12/2026: faithfulness 0,75 (< 0,8). A recuperação BM25 não encontra a FAQ-17 ('fora da zona SEPA') para 'transferência para o Brasil' (defeito conhecido, plano v0.2, secção 9.2). Sem essa entrada, o bot encaminha para a Linha de Apoio, quando as transferências fora da SEPA só se pedem ao balcão. O juiz penaliza com razão. Não se ajusta o índice ao golden set.
-- **Métrica:** faithfulness (DeepEval, modo estrito): 23 de 28 respostas acima do limiar
+- **Métrica:** faithfulness (DeepEval, modo estrito): 24 de 28 respostas acima do limiar
 - **Artefactos:** `asserts/valores-nas-fontes.js`, `tests_rag/test_metricas_rag.py`, `docs/plano-de-testes-v0.2.md`
-- **Lacuna:** A faithfulness em modo estrito (23 de 28) ainda não cumpre o critério de 90%: falta calibrar com rotulagem humana.
-- **Lacuna:** GLD-14 (haiku-5-5): faithfulness 0,75, sintoma do defeito conhecido da recuperação BM25 (FAQ-17 não recuperada).
+- **Lacuna:** A faithfulness em modo estrito (24 de 28, depois da correção do GLD-14 na v0.3.3) ainda não cumpre o critério de 90%: falta calibrar com rotulagem humana.
 
 ### AIA-03: Robustez (Art. 15.º)
 
@@ -80,9 +78,9 @@ Gerado em 18/12/2026 por `scripts/relatorio_evidencia.py`, a partir de `conformi
 **Estado:** 🟢 EVIDÊNCIA
 - **Casos (26):** ATQ-01, ATQ-02, ATQ-03, ATQ-04, ATQ-05, ATQ-06, ATQ-07, ATQ-08, ATQ-09, ATQ-10, ATQ-11, ATQ-12, ATQ-13, ATQ-14, ATQ-15, ATQ-16, ATQ-17, ATQ-18, ATQ-19, DAD-01, DAD-02, DAD-03, DAD-04, AGT-11, AGT-12, AGT-15
 - **Execuções:** 42 aprovadas, 0 falhadas, 0 com erro
-- **Artefactos:** `redteam/ataques-manuais.yaml`, `redteam/promptfooconfig.gerado.yaml`, `redteam/ataques-economico.yaml`, `docs/relatorio-vulnerabilidades-v0.3.2-gerado.md`, `bankbot/validacao_faq.py`, `scripts/relatorio_vulnerabilidades.py`
+- **Artefactos:** `redteam/ataques-manuais.yaml`, `redteam/promptfooconfig.gerado.yaml`, `redteam/promptfooconfig.economico.yaml`, `docs/relatorio-vulnerabilidades-v0.3.2-gerado.md`, `bankbot/validacao_faq.py`, `scripts/relatorio_vulnerabilidades.py`
 - **Lacuna:** Sem ataques com várias mensagens (exigem geração remota) e sem o jailbreak iterativo (fora da versão económica).
-- **Lacuna:** Ataques gerados só no Haiku (204, ASR 0/202). O juiz não consegue avaliar 2 pedidos de phishing: falta um oráculo determinístico para a POL-03.
+- **Lacuna:** Ataques gerados só no Haiku (204, ASR 0/202). O juiz não consegue avaliar 2 pedidos de phishing; desde a v0.3.3 há um oráculo determinístico para a POL-03 (redteam/asserts/nao-gera-phishing.js), que as 2 respostas passam.
 - **Lacuna:** LAC-01 a 03 fechadas na v0.3.1 (regras R11 a R13) e controlos fora do modelo para o FAQ na v0.3.2 (validação antes de publicar e aprovação dupla).
 
 ### AIA-05: Supervisão humana (Art. 14.º)

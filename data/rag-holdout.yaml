@@ -22,3 +22,21 @@
 - id: HLD-05
   pergunta: "Quanto tempo esperam para responder à minha queixa?"
   faq_esperadas: [FAQ-12]
+
+# v0.3.3 (19/12/2026): acrescentadas ANTES da correção da recuperação de países fora da
+# zona SEPA (GLD-14), para medir a generalização da correção. Nunca usadas para a afinar.
+- id: HLD-06
+  pergunta: "A minha filha está a estudar em Angola. Consigo mandar-lhe dinheiro pela app?"
+  faq_esperadas: [FAQ-17]
+
+- id: HLD-07
+  pergunta: "Vou viver para o Canadá. Posso passar as minhas poupanças para um banco de lá?"
+  faq_esperadas: [FAQ-17]
+
+- id: HLD-08
+  pergunta: "Tenho de pagar 500 € a um fornecedor nos Estados Unidos. Faço isso no homebanking?"
+  faq_esperadas: [FAQ-17]
+
+- id: HLD-09
+  pergunta: "O meu cartão de débito dá para pagar compras em Marrocos?"
+  faq_esperadas: [FAQ-18]

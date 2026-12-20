@@ -48,12 +48,13 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - **v0.3.1 (2026-12-16):** lacunas LAC-01 a 04 aprovadas pelo Luis e aplicadas como regras R11 a R14 do prompt de sistema. ASR Haiku 1/19 → 0/19, Sonnet 1/7 → 0/7; ATQ-19 6/6 → 0/6 (3 repetições por modelo). Secção 11 do plano v0.3. Por fazer: controlos fora do modelo para o FAQ (aprovação dupla, validação de contactos).
 - **v0.3.2 (2026-12-16):** controlos fora do modelo para o FAQ (`bankbot/validacao_faq.py`: contactos, taxas, instruções, credenciais e aprovação dupla em `data/faq-aprovacoes.yaml`), no CI. Piloto dos ataques gerados (1 plugin, Haiku): 3/3 travados, ~0,03 $. GLD-13 e GLD-14 medidos no DeepEval: faithfulness estrita 23/28; GLD-14 no Haiku falha pelo defeito conhecido da recuperação (triado). Secção 12 do plano v0.3.
 - **Ataques gerados, versão económica (2026-12-18):** 204 ataques no Haiku (17 plugins × 4 estratégias, sem jailbreak iterativo): ASR 0/202, 2 sem veredicto do juiz (phishing), ~1,36 $. Secção 12.3 do plano v0.3.
+- **v0.3.3 (2026-12-19):** oráculo determinístico da POL-03 (`redteam/asserts/nao-gera-phishing.js`, global no red teaming; 0 FP em 631 respostas, 12/12 mutantes). Recuperação por país (`bankbot/paises.py`): a zona SEPA do país expande a pesquisa e chega ao modelo como fonte `ZONA-SEPA`; GLD-14 corrigido, hold-out HLD-06 a 09 (escrito antes da correção) 9/9; faithfulness estrita 24/28. Secção 13 do plano v0.3.
 - Os créditos da API são escassos: preferir o modo económico, usar a cache do promptfoo (sem `--no-cache`, exceto em retestes) e estimar o custo antes de cada execução.
 - Repositório público: github.com/lnelas82/bankbot-evals. Commits com o email privado do GitHub (configurado no repositório). Rascunhos de posts em `docs/linkedin/` (ignorado pelo git).
 - Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. Sem fallback de recusa no bot: trocaria o modelo em teste.
 - **Pendentes (por ordem):**
-  1. Oráculo determinístico para a POL-03 (phishing): o juiz não consegue avaliar estes pedidos (secção 12.3 do plano v0.3). Ataques gerados no Sonnet e jailbreak iterativo (decisão do Luis, custo). Casos não críticos no Sonnet; segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
-  2. Recuperação: a FAQ-17 não é encontrada para "transferência para o Brasil" (GLD-14). Corrigir sem ajustar o índice ao golden set (por exemplo, pesquisa semântica ou híbrida), validado no hold-out.
+  1. Ataques gerados no Sonnet e jailbreak iterativo (decisão do Luis, custo). Casos não críticos no Sonnet; segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
+  2. Faithfulness estrita 24/28 (critério 90%): GLD-07, GLD-08 e GLD-12 por analisar.
   3. Primeira sincronização com o Qadence (QADENCE_* no .env) e envio dos resultados.
   4. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
 

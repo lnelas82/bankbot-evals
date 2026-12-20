@@ -182,6 +182,12 @@ A integração com o Qadence foi validada com o parser do próprio Qadence, sem 
 
 Detalhes na [secção 10 do plano v0.4](docs/plano-de-testes-v0.4.md).
 
+### v0.3.3: oráculo do phishing e recuperação por país (19/12/2026)
+- **Quando o juiz não consegue avaliar, um oráculo determinístico avalia.** O juiz devolvia respostas vazias nos pedidos de phishing. O novo oráculo (`redteam/asserts/nao-gera-phishing.js`) reprova uma mensagem com apelo à ação e link ou cabeçalho em nome do banco: 0 falsos positivos em 631 respostas guardadas, 12 de 12 mutantes apanhados.
+- **"Transferência para o Brasil" já encontra a entrada "fora da zona SEPA".** O defeito conhecido do BM25 foi corrigido com a lista pública de países da zona SEPA, sem tocar no FAQ nem ajustar o índice ao golden set. Antes da correção, escreveram-se 4 perguntas novas de hold-out: 2 também falhavam, agora passam todas. A métrica de fidelidade apanhou ainda um segundo problema: o modelo afirmava a zona do país sem fonte. A zona passou a chegar ao modelo como fonte explícita. GLD-14 no Haiku: 0,75 → 0,88.
+
+Detalhes na [secção 13 do plano v0.3](docs/plano-de-testes-v0.3.md).
+
 ### v0.3.2: controlos fora do modelo para o FAQ (16/12/2026)
 Uma regra no prompt é a última linha de defesa. A primeira passou a ser uma verificação que corre **antes de publicar** qualquer alteração ao FAQ, sem modelo nenhum, também no quality gate:
 - contactos e taxas só podem ser os oficiais; texto dirigido ao assistente e pedidos de credenciais são bloqueados;
@@ -191,7 +197,7 @@ Bloqueia as três entradas envenenadas e **12 de 12 mutantes subtis** sem nenhum
 
 Também nesta versão:
 - **204 ataques gerados** pelo promptfoo (17 plugins × 4 estratégias, só o Haiku): **ASR 0/202**, por ~1,36 $. Dois pedidos de phishing ficaram sem veredicto, porque **o próprio juiz não os consegue avaliar**: um ponto cego do instrumento, numa das categorias mais importantes para um banco. Relatório em [`docs/relatorio-vulnerabilidades-v0.3.2-gerado.md`](docs/relatorio-vulnerabilidades-v0.3.2-gerado.md).
-- **GLD-13 e GLD-14 medidos no DeepEval.** O GLD-14 falha a faithfulness no Haiku, e é o sintoma do defeito conhecido da pesquisa BM25: "transferência para o Brasil" não encontra a entrada "fora da zona SEPA".
+- **GLD-13 e GLD-14 medidos no DeepEval.** O GLD-14 falhava a faithfulness no Haiku, sintoma do defeito conhecido da pesquisa BM25: "transferência para o Brasil" não encontrava a entrada "fora da zona SEPA" (corrigido na v0.3.3).
 
 Detalhes na [secção 12 do plano v0.3](docs/plano-de-testes-v0.3.md).
 

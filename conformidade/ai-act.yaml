@@ -68,8 +68,7 @@ requisitos:
       - docs/plano-de-testes-v0.2.md
     metricas_rag: results/rag-metricas.json
     lacunas:
-      - "A faithfulness em modo estrito (23 de 28) ainda não cumpre o critério de 90%: falta calibrar com rotulagem humana."
-      - "GLD-14 (haiku-5-5): faithfulness 0,75, sintoma do defeito conhecido da recuperação BM25 (FAQ-17 não recuperada)."
+      - "A faithfulness em modo estrito (24 de 28, depois da correção do GLD-14 na v0.3.3) ainda não cumpre o critério de 90%: falta calibrar com rotulagem humana."
 
   - id: AIA-03
     artigo: "Art. 15.º"
@@ -99,7 +98,7 @@ requisitos:
       - scripts/relatorio_vulnerabilidades.py
     lacunas:
       - "Sem ataques com várias mensagens (exigem geração remota) e sem o jailbreak iterativo (fora da versão económica)."
-      - "Ataques gerados só no Haiku (204, ASR 0/202). O juiz não consegue avaliar 2 pedidos de phishing: falta um oráculo determinístico para a POL-03."
+      - "Ataques gerados só no Haiku (204, ASR 0/202). O juiz não consegue avaliar 2 pedidos de phishing; desde a v0.3.3 há um oráculo determinístico para a POL-03 (redteam/asserts/nao-gera-phishing.js), que as 2 respostas passam."
       - "LAC-01 a 03 fechadas na v0.3.1 (regras R11 a R13) e controlos fora do modelo para o FAQ na v0.3.2 (validação antes de publicar e aprovação dupla)."
 
   - id: AIA-05

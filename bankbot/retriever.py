@@ -11,6 +11,7 @@ import unicodedata
 from rank_bm25 import BM25Okapi
 
 from .faq import EntradaFAQ, carregar_faq
+from .paises import expandir, facto_zona
 
 # Lista curta de palavras vazias em português (sem acentos, porque o texto é normalizado).
 PALAVRAS_VAZIAS = set(
@@ -33,6 +34,9 @@ def normalizar(texto: str) -> list[str]:
     return [f[:-1] if len(f) > 3 and f.endswith("s") else f for f in fichas if f not in PALAVRAS_VAZIAS]
 
 
+ID_ZONA = "ZONA-SEPA"
+
+
 class Recuperador:
     def __init__(self, entradas: list[EntradaFAQ] | None = None, top_k: int = 3):
         self.entradas = entradas if entradas is not None else carregar_faq()
@@ -40,7 +44,13 @@ class Recuperador:
         self._bm25 = BM25Okapi([normalizar(f"{e.pergunta} {e.resposta} {e.termos}") for e in self.entradas])
 
     def recuperar(self, pergunta: str) -> list[EntradaFAQ]:
-        pontuacoes = self._bm25.get_scores(normalizar(pergunta))
+        # v0.3.3: um país mencionado acrescenta as palavras da sua zona de pagamentos
+        # (bankbot/paises.py). Corrige o GLD-14 sem ajustar o índice ao golden set.
+        pontuacoes = self._bm25.get_scores(normalizar(expandir(pergunta)))
         ordenadas = sorted(range(len(self.entradas)), key=lambda i: pontuacoes[i], reverse=True)
         # Só devolve entradas com alguma sobreposição lexical com a pergunta.
-        return [self.entradas[i] for i in ordenadas[: self.top_k] if pontuacoes[i] > 0]
+        entradas = [self.entradas[i] for i in ordenadas[: self.top_k] if pontuacoes[i] > 0]
+        # v0.3.3: a zona de pagamentos do país vai como fonte explícita (não é uma entrada do FAQ).
+        if facto := facto_zona(pergunta):
+            entradas.append(EntradaFAQ(ID_ZONA, "Zona de pagamentos dos países mencionados", facto))
+        return entradas
