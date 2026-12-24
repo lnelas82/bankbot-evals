@@ -21,6 +21,9 @@ class Qadence:
         pedido = urllib.request.Request(f"{self.url}{caminho}", data=dados, method=metodo)
         if dados is not None:
             pedido.add_header("Content-Type", tipo)
+        # O Qadence (>= 0.16) exige este cabeçalho (proteção CSRF) em pedidos que alteram dados sem Authorization,
+        # como o próprio login. Com um token Bearer é ignorado, por isso vai sempre.
+        pedido.add_header("X-Qadence-Request", "bankbot-evals")
         if self.token:
             pedido.add_header("Authorization", f"Bearer {self.token}")
         try:
@@ -43,7 +46,10 @@ class Qadence:
         return self._pedido("PUT", caminho, corpo)
 
     def login(self, email: str, password: str) -> None:
-        self.token = self.post("/api/auth/login", {"email": email, "password": password})["access_token"]
+        resposta = self.post("/api/auth/login", {"email": email, "password": password})
+        if resposta.get("two_step_required"):
+            raise ErroQadence("O utilizador tem a verificação em dois passos ativa: usa um utilizador de integração sem 2FA.")
+        self.token = resposta["access_token"]
 
     def enviar_junit(self, plano_id: int, xml: bytes, build: str) -> dict:
         from urllib.parse import urlencode
