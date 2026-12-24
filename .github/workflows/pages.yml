@@ -1,0 +1,36 @@
+# Publica a página de resultados (site/) no GitHub Pages.
+#
+# A página é gerada localmente com `npm run site:gerar`, porque os resultados das execuções
+# (results/) não são versionados. Este workflow só publica o que está em site/: não corre
+# avaliações, não usa segredos e não gasta créditos da API.
+name: pagina-de-resultados
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publicacao.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: publicacao
+        uses: actions/deploy-pages@v4

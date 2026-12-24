@@ -24,6 +24,7 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - `python -m bankbot [--agente] [--cenario X]`: chat de terminal
 - `npm run faq:validar` (sem custo, também no CI) · `npm run redteam:piloto:gerar` · `npm run redteam:piloto` · `npm run redteam:economico:gerar` · `npm run redteam:economico` · `npm run redteam:economico:relatorio`
 - `npm run evidencia:relatorio` · `npm run conformidade:testes` · `npm run qadence:sincronizar` · `npm run qadence:enviar -- <resultado.json> [--simular]`
+- `npm run site:gerar`: gera a página pública em inglês, por defeito (`site/index.html`), e em português (`site/pt/index.html`), publicada no GitHub Pages pelo workflow `pages.yml` quando `site/` muda. Regenerar depois de cada execução relevante; o gerador recusa escrever se encontrar chaves, emails ou nomes reais.
 
 ## Convenções (obrigatórias)
 - **Idioma:** todo o conteúdo (casos, documentos, README) em **português de Portugal**.

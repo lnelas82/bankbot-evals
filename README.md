@@ -8,6 +8,8 @@ Este projeto testa o "Farol", um assistente virtual de um banco **fictício** (B
 
 > Construído em público por um Test Manager com 7 anos de experiência em banca, como parte de uma transição para **AI Quality & Assurance**.
 
+**📊 Página de resultados:** [lnelas82.github.io/bankbot-evals](https://lnelas82.github.io/bankbot-evals/): indicadores, defeitos medidos antes e depois, conversas reais e a evidência para o AI Act, sem instalar nada (em inglês, com [versão em português](https://lnelas82.github.io/bankbot-evals/pt/)).
+
 ---
 
 ## Porquê?

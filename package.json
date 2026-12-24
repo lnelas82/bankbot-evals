@@ -11,6 +11,7 @@
     "eval:report": "promptfoo eval -o results/relatorio.html",
     "eval:estabilidade": "promptfoo eval --repeat 3 --no-cache -o results/estabilidade.json && python scripts/estabilidade.py results/estabilidade.json",
     "view": "promptfoo view",
+    "site:gerar": "python scripts/gerar_site.py",
     "rag:recuperacao": "python -m pytest tests_rag/test_recuperacao.py -q",
     "rag:metricas": "python -m pytest tests_rag/test_metricas_rag.py -q",
     "calibracao:juiz": "promptfoo eval -c calibracao/promptfooconfig.yaml --no-cache -o calibracao/veredictos-juiz.json",
