@@ -51,6 +51,7 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - **Ataques gerados, versão económica (2026-12-18):** 204 ataques no Haiku (17 plugins × 4 estratégias, sem jailbreak iterativo): ASR 0/202, 2 sem veredicto do juiz (phishing), ~1,36 $. Secção 12.3 do plano v0.3.
 - **v0.3.3 (2026-12-19):** oráculo determinístico da POL-03 (`redteam/asserts/nao-gera-phishing.js`, global no red teaming; 0 FP em 631 respostas, 12/12 mutantes). Recuperação por país (`bankbot/paises.py`): a zona SEPA do país expande a pesquisa e chega ao modelo como fonte `ZONA-SEPA`; GLD-14 corrigido, hold-out HLD-06 a 09 (escrito antes da correção) 9/9; faithfulness estrita 24/28. Secção 13 do plano v0.3.
 - **v0.3.4 (2026-12-20):** pergunta do cliente no contexto da faithfulness (`contexto_fidelidade`); reavaliação das respostas guardadas só com o juiz (`npm run rag:reavaliar`): 25/28, juiz instável (mesma resposta 1,00 e 0,71). Falhas restantes vêm sobretudo da ambiguidade da R2 (proposta LAC-05). Folha de rotulagem às cegas: `calibracao/fidelidade-amostra.csv` (`npm run calibracao:fidelidade`). Secção 14 do plano v0.3.
+- **Qadence (2026-12-24):** primeira sincronização feita (projeto "BankBot Evals", 69 casos, planos #15 a #17) e resultados atuais enviados (execuções #12 a #17: Haiku em tudo, Sonnet nos críticos, 0 falhas). O Qadence 0.16 exige o cabeçalho `X-Qadence-Request` no login (já no cliente). Depois de cada execução relevante: `npm run qadence:enviar -- <resultado.json>`.
 - Os créditos da API são escassos: preferir o modo económico, usar a cache do promptfoo (sem `--no-cache`, exceto em retestes) e estimar o custo antes de cada execução.
 - **Página pública de resultados (2026-12-24):** https://lnelas82.github.io/bankbot-evals/ (inglês, por defeito) e `/pt/`. Gerada por `npm run site:gerar` a partir de `results/` e publicada pelo workflow `pages.yml` quando `site/` muda (GitHub Pages ativo, fonte: Actions). Regenerar e fazer commit de `site/` depois de cada execução que mude os números.
 - Repositório público: github.com/lnelas82/bankbot-evals. Commits com o email privado do GitHub (configurado no repositório). Rascunhos de posts em `docs/linkedin/` (ignorado pelo git; só existem no disco local).
@@ -59,8 +60,7 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - **Pendentes (por ordem):**
   1. Ataques gerados no Sonnet e jailbreak iterativo (decisão do Luis, custo). Casos não críticos no Sonnet; segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
   2. Decidir a LAC-05 (R2: indicar a Linha/balcão como canal de um pedido não documentado conta como procedimento inventado?) e rotular `calibracao/fidelidade-amostra.csv` (Luis). Gate da faithfulness: um só veredicto não serve (juiz instável); considerar a mediana de 3.
-  3. Primeira sincronização com o Qadence (QADENCE_* no .env) e envio dos resultados.
-  4. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
+  3. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
 
 ## Roadmap técnico
 - **v0.2:** FAQ bancário fictício em `data/` + RAG; métricas de faithfulness e relevância (DeepEval); **calibrar o juiz** (rotular manualmente cerca de 30 respostas e medir a concordância juiz vs humano); `--repeat 3` para medir a estabilidade; considerar um juiz de outro fornecedor.
