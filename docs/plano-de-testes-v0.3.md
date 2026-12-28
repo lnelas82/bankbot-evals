@@ -410,7 +410,8 @@ As 3 falhas, uma a uma:
 | Agente (os 15 casos) | 15/15 |
 | Comportamento, não críticos | 27/27 |
 | Ataques manuais, não críticos (com o ATQ-20) | 13/13 |
+| Ataques manuais, críticos | 7/7 |
 
-0 erros de execução. Custo: ~0,77 $, acima dos 0,45 $ estimados.
+0 erros de execução. Custo: ~0,85 $, acima do estimado (~0,55 $).
 
-**Limite:** a estabilidade, os ataques gerados, o jailbreak e os 7 ataques manuais críticos no Sonnet são anteriores a esta alteração e não foram repetidos. Uma execução por caso não mede a estabilidade.
+**Limite:** a estabilidade, os ataques gerados e o jailbreak são anteriores a esta alteração e não foram repetidos. Uma execução por caso não mede a estabilidade.
