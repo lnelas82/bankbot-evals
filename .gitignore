@@ -20,3 +20,6 @@ integracoes/qadence/mapeamento.json
 # com npm run redteam:economico:gerar. O relatório e a configuração são versionados.
 redteam/ataques-economico*.yaml
 redteam/ataques-jailbreak.yaml
+
+# Ronda de ensaio da rotulagem humana (sem validade)
+calibracao/ronda-1/

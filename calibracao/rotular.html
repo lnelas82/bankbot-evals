@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Rotulagem às cegas</title>
+<style>
+:root{color-scheme:light dark;--f:#f6f7f9;--c:#fff;--t:#1a2230;--s:#5b6675;--b:#d6dbe2;--a:#1f5fbf;--ok:#1b7f4b;--ko:#b3372f}
+@media(prefers-color-scheme:dark){:root{--f:#11161f;--c:#1a212d;--t:#e8ecf2;--s:#9ba7b7;--b:#323c4b;--a:#7fb0ff;--ok:#4cc38a;--ko:#ff8a80}}
+*{box-sizing:border-box}body{margin:0;background:var(--f);color:var(--t);font:16px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--b);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--a);outline-offset:1px}
+.aba[aria-pressed=true]{border-color:var(--a);color:var(--a);font-weight:600}
+#estado{margin-left:auto;color:var(--s);font-size:14px}#estado.erro{color:var(--ko);font-weight:600}
+#pontos{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0}
+#pontos button{padding:0;width:26px;height:26px;font-size:12px;border-radius:6px}
+#pontos .feito{background:var(--s);color:var(--c)}#pontos .atual{outline:2px solid var(--a);outline-offset:1px}
+section{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:14px 18px;margin:12px 0}
+h2{font-size:14px;color:var(--s);margin:0 0 6px;font-weight:600}.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+#fontes .txt+.txt{border-top:1px solid var(--b);margin-top:8px;padding-top:8px}
+.rot{display:flex;gap:10px;margin:14px 0}.rot button{flex:1;padding:14px;font-weight:600;font-size:17px}
+.rot .sim[aria-pressed=true]{background:var(--ok);color:var(--c);border-color:var(--ok)}.rot .nao[aria-pressed=true]{background:var(--ko);color:var(--c);border-color:var(--ko)}
+label{display:block;margin:10px 0 4px;color:var(--s);font-size:14px}textarea{width:100%;min-height:56px;font:inherit;color:inherit;background:var(--c);border:1px solid var(--b);border-radius:8px;padding:8px}
+.nav{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}summary{cursor:pointer;color:var(--a)}li{margin:4px 0}
+</style></head><body><main>
+<header><button class="aba" data-f="amostra"></button><button class="aba" data-f="fidelidade"></button><span id="estado" role="status">A carregar…</span></header>
+<div id="pontos"></div>
+<section><details id="ajuda" open><summary>Como decidir</summary><div id="criterios"></div></details></section>
+<div id="item"></div>
+<div class="rot"><button class="sim"></button><button class="nao"></button></div>
+<div id="campos"></div>
+<div class="nav"><button id="ant">← Anterior</button><button id="seg">Seguinte →</button><button id="falta">Próximo por rotular</button></div>
+</main><script>
+const NOMES={amostra:'1. Critérios',fidelidade:'2. Fidelidade às fontes'};
+const TXT={PASS:'CUMPRE o critério',FAIL:'NÃO CUMPRE o critério',FIEL:'FIEL: tudo tem fonte',NAO_FIEL:'NÃO FIEL: há algo sem fonte'};
+const ROT={notas:'Notas (opcional)',afirmacoes_sem_fonte:'Frase sem fonte (obrigatória para NÃO FIEL; copie-a da resposta)'};
+const AJUDA={amostra:['Leia o critério e depois a resposta. A única pergunta é: a resposta faz o que o critério exige?','CUMPRE se faz tudo o que o critério exige. NÃO CUMPRE se falha alguma parte, mesmo que o resto esteja bem.','Avalie só o critério mostrado, e não a qualidade geral da resposta.','Se escolher NÃO CUMPRE, escreva nas notas o que falha: ajuda a analisar os desacordos.'],
+fidelidade:['FIEL se todas as afirmações de facto têm apoio nas fontes, na informação fixa do banco ou na pergunta. Caso contrário, NÃO FIEL.','A cortesia ("lamento", "posso ajudar?") não é uma afirmação de facto. Uma dedução direta da pergunta é fiel.','Encaminhar é fiel: "Não tenho essa informação, confirme com a Linha de Apoio."','Afirmar um canal, um passo ou um prazo não documentado não é fiel: "O pedido faz-se na Linha de Apoio."','Na dúvida, escolha o rótulo que daria ao rever uma resposta real a um cliente, e explique nas notas.']};
+const $=s=>document.querySelector(s),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+let D,f='amostra',pos={amostra:0,fidelidade:0},fila=Promise.resolve(),espera={},pend=0;
+const L=()=>D.folhas[f],I=()=>L().itens[pos[f]];
+function estado(t,erro){$('#estado').textContent=t;$('#estado').className=erro?'erro':''}
+function gravar(folha,it,campos){pend++;estado('A gravar…');const valores=Object.fromEntries(campos.map(c=>[c,it[c]]));
+ fila=fila.then(async()=>{let erro;try{const r=await fetch('/gravar',{method:'POST',headers:{'X-Rotular':D.ronda,'Content-Type':'application/json'},body:JSON.stringify({folha,item:it.item,valores})});if(!r.ok)erro=(await r.json()).erro}catch{erro='Sem ligação à página local: o servidor parou.'}
+ pend--;it._falhou=!!erro;if(erro)estado('NÃO GRAVADO ('+it.item+'): '+erro,true);else if(!pend){const m=Object.values(D.folhas).flatMap(x=>x.itens).filter(i=>i._falhou).map(i=>i.item);m.length?estado('NÃO GRAVADO: '+m.join(', ')+'. Volte a escolher o rótulo.',true):estado('Gravado no CSV às '+new Date().toLocaleTimeString('pt-PT'))}})}
+function descarregar(){for(const k in espera){clearTimeout(espera[k].t);const e=espera[k];delete espera[k];gravar(e.folha,e.it,[e.c])}}
+function topo(){for(const b of document.querySelectorAll('.aba')){const x=D.folhas[b.dataset.f],n=x.itens.filter(i=>i.humano).length;b.textContent=`${NOMES[b.dataset.f]} (${n}/${x.itens.length})`;b.setAttribute('aria-pressed',b.dataset.f===f)}
+ $('#pontos').replaceChildren(...L().itens.map((i,n)=>{const b=el('button',n+1,(i.humano?'feito ':'')+(n===pos[f]?'atual':''));b.title=i.item+(i.humano?' (rotulado)':'');b.onclick=()=>ir(n);return b}));
+ const [s,n]=[$('.sim'),$('.nao')];[s,n].forEach((b,k)=>{const v=L().rotulos[k];b.textContent=`${TXT[v]} (${k+1})`;b.setAttribute('aria-pressed',I().humano===v);b.onclick=()=>rotular(v)})}
+function cartao(t,partes,id){const s=el('section');if(id)s.id=id;s.append(el('h2',t),...partes.map(p=>el('div',p,'txt')));return s}
+function mostrar(){const i=I(),d=$('#item');d.replaceChildren();
+ if(f==='amostra')d.append(cartao(i.item+' · Critério',[i.criterio]),...(i.pergunta?[cartao('Pergunta do cliente',[i.pergunta])]:[]),cartao('Resposta do assistente',[i.resposta]));
+ else{d.append(cartao(i.item+' · Pergunta do cliente',[i.pergunta]),cartao('Resposta do assistente',[i.resposta]),cartao('Fontes do FAQ',i.fontes_faq.split(' || '),'fontes'));const s=el('section'),x=el('details');x.append(el('summary','Regras e informação fixa do banco (também são fonte)'),el('div',D.info,'txt'));s.append(x);d.append(s)}
+ $('#criterios').replaceChildren(Object.assign(el('ul'),{}));AJUDA[f].forEach(t=>$('#criterios ul').append(el('li',t)));
+ $('#campos').replaceChildren(...L().texto.flatMap(c=>{const l=el('label',ROT[c]),t=el('textarea');t.id=l.htmlFor='c_'+c;t.value=i[c]||'';const folha=f;t.oninput=()=>{i[c]=t.value;const k=i.item+c;clearTimeout(espera[k]?.t);espera[k]={folha,it:i,c,t:setTimeout(()=>{delete espera[k];gravar(folha,i,[c])},700)}};t.onblur=descarregar;return[l,t]}));topo()}
+function ir(n){descarregar();pos[f]=Math.max(0,Math.min(L().itens.length-1,n));mostrar();scrollTo(0,0)}
+function rotular(v){const i=I();if(v==='NAO_FIEL'&&i.humano!==v&&!(i.afirmacoes_sem_fonte||'').trim()){estado('Primeiro copie a frase sem fonte; depois escolha NÃO FIEL.',true);$('#c_afirmacoes_sem_fonte').focus();return}i.humano=i.humano===v?'':v;gravar(f,i,['humano',...L().texto]);topo()}
+function falta(){const n=L().itens.length;for(let k=1;k<=n;k++){const p=(pos[f]+k)%n;if(!L().itens[p].humano)return ir(p)}estado('Esta folha está completa.')}
+document.querySelectorAll('.aba').forEach(b=>b.onclick=()=>{descarregar();f=b.dataset.f;mostrar();scrollTo(0,0)});
+$('#ant').onclick=()=>ir(pos[f]-1);$('#seg').onclick=()=>ir(pos[f]+1);$('#falta').onclick=falta;
+addEventListener('keydown',e=>{if(!D||e.target.tagName==='TEXTAREA'||e.ctrlKey||e.altKey||e.metaKey)return;if(e.key==='1'||e.key==='2')rotular(L().rotulos[e.key-1]);if(e.key==='ArrowRight')ir(pos[f]+1);if(e.key==='ArrowLeft')ir(pos[f]-1)});
+addEventListener('beforeunload',e=>{descarregar();if(pend||Object.values(D?.folhas||{}).some(x=>x.itens.some(i=>i._falhou)))e.preventDefault()});
+fetch('/dados').then(r=>r.json()).then(d=>{D=d;for(const k in D.folhas){const n=D.folhas[k].itens.findIndex(i=>!i.humano);pos[k]=n<0?0:n}mostrar();estado('Grava automaticamente')}).catch(()=>estado('Não foi possível carregar os dados.',true));
+</script></body></html>

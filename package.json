@@ -15,6 +15,7 @@
     "rag:recuperacao": "python -m pytest tests_rag/test_recuperacao.py -q",
     "rag:metricas": "python -m pytest tests_rag/test_metricas_rag.py -q",
     "calibracao:juiz": "promptfoo eval -c calibracao/promptfooconfig.yaml --no-cache -o calibracao/veredictos-juiz.json",
+    "calibracao:rotular": "python calibracao/rotular.py",
     "calibracao:concordancia": "python calibracao/concordancia.py",
     "calibracao:fidelidade:preparar": "python calibracao/fidelidade.py preparar",
     "calibracao:fidelidade": "python calibracao/fidelidade.py concordancia",

@@ -1,5 +1,7 @@
 # Rotulagem da faithfulness (v0.3.4)
 
+**Forma mais simples:** `npm run calibracao:rotular` abre uma página local que mostra um item de cada vez e grava os rótulos diretamente no CSV.
+
 **Ficheiro:** `calibracao/fidelidade-amostra.csv` (28 respostas do golden set, por ordem aleatória, sem as notas do juiz).
 
 **Para cada linha:**
@@ -10,7 +12,7 @@
 **Critérios:**
 - A cortesia ("lamento", "posso ajudar em mais alguma questão?") não é uma afirmação de facto.
 - Uma dedução direta da pergunta é fiel ("agendada para amanhã", portanto "cancele hoje").
-- A regra R2 manda encaminhar para a Linha de Apoio ou para um balcão quando falta informação. "Para confirmar as condições, contacte a Linha de Apoio" cumpre a R2. "O pedido faz-se na Linha de Apoio", sem fonte, afirma um procedimento: decida e explique em `notas`. Esta é a decisão que mais interessa à calibração.
+- A regra R2 manda encaminhar para a Linha de Apoio ou para um balcão quando falta informação. "Para confirmar as condições, contacte a Linha de Apoio" cumpre a R2. "O pedido faz-se na Linha de Apoio", sem fonte, afirma um procedimento: **NAO_FIEL** (LAC-05, decidida a 28/12/2026; exemplos no plano v0.3, secção 18).
 - Na dúvida, escolha o rótulo que daria a um colega de QA a rever uma resposta real a um cliente, e explique em `notas`.
 
 **Depois:** `python calibracao/fidelidade.py concordancia` gera `calibracao/relatorio-fidelidade.md`.

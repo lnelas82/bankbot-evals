@@ -437,3 +437,11 @@ As 3 falhas, uma a uma:
 **Efeito esperado, por confirmar:** GLD-08 (Sonnet) continua a ser um defeito do bot, que a regra nova deve corrigir. Em GLD-12 (Sonnet), o encaminhamento passa a ser explicitamente correto, e é o juiz que tem de o aceitar.
 
 **Ao aplicar:** a R2 afeta quase todas as respostas. É preciso medir GLD-06, GLD-08 e GLD-12 antes e depois, e repetir o comportamento, os ataques manuais e o agente nos dois modelos (~1,3 $, mais as métricas do RAG).
+
+## 19. Rotulagem humana: ferramenta pronta, calibração pendente (28/12/2026)
+
+`npm run calibracao:rotular` abre uma página local para rotular às cegas as duas amostras (30 e 28 itens). Grava diretamente nos CSV, mostra a pergunta do cliente e as fontes, baralha a ordem e exige a frase sem fonte em cada NAO_FIEL. Não lê a chave nem os veredictos do juiz.
+
+**Estado: pendente.** Uma primeira ronda serviu de ensaio e foi excluída, porque não passou a verificação de qualidade: os rótulos não distinguiam as respostas com defeitos introduzidos de propósito. Não há, por isso, nenhum valor de concordância entre o juiz e um humano, e o limiar da faithfulness (0,8) continua por calibrar.
+
+**Lição:** os mutantes servem para validar o juiz e também a rotulagem humana. Se os rótulos falham defeitos óbvios, corrige-se primeiro a rotulagem, e só depois se mede a concordância.

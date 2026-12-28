@@ -18,7 +18,7 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - `npx promptfoo eval --filter-pattern "<ID>"`: corre um subconjunto
 - `npm run eval:estabilidade`: 3 repetições + relatório de casos instáveis
 - `npm run rag:recuperacao` (sem custo) · `npm run rag:metricas` (DeepEval) · com o `.venv` ativo
-- `npm run calibracao:juiz` · `npm run calibracao:concordancia` · `npm run calibracao:fidelidade:preparar` · `npm run calibracao:fidelidade` · `npm run rag:reavaliar`
+- `npm run calibracao:rotular` (página local de rotulagem às cegas; grava nos CSV) · `npm run calibracao:juiz` · `npm run calibracao:concordancia` · `npm run calibracao:fidelidade:preparar` · `npm run calibracao:fidelidade` · `npm run rag:reavaliar`
 - `npm run redteam:manual` · `npm run redteam:gerar` · `npm run redteam:gerado` · `npm run redteam:relatorio`
 - `npm run agente:testes` · `npm run oraculos:testar` (sem custo, também no CI) · `npm run agente:eval` · `npm run agente:gate`
 - `python -m bankbot [--agente] [--cenario X]`: chat de terminal
@@ -63,8 +63,8 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. Sem fallback de recusa no bot: trocaria o modelo em teste.
 - **Pendentes (por ordem):**
   1. DAD-04 no Sonnet (limite de 150 palavras). Segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
-  2. LAC-05 decidida pelo Luis (2026-12-28): encaminhar para a Linha/balcão é correto, afirmar um canal não documentado não é. Texto novo da R2 aprovado, na secção 18 do plano v0.3, **por aplicar**: só depois do post #5 (2027-01-05) e com créditos (~1,3 $ mais as métricas do RAG), porque obriga a repetir as suites. Rotular `calibracao/fidelidade-amostra.csv` com esse critério (Luis). Gate da faithfulness: um só veredicto não serve (juiz instável); considerar a mediana de 3.
-  3. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
+  2. LAC-05 decidida pelo Luis (2026-12-28): encaminhar para a Linha/balcão é correto, afirmar um canal não documentado não é. Texto novo da R2 aprovado, na secção 18 do plano v0.3, **por aplicar**: só depois do post #5 (2027-01-05) e com créditos (~1,3 $ mais as métricas do RAG), porque obriga a repetir as suites. Rotular `calibracao/fidelidade-amostra.csv` com esse critério (Luis), com `npm run calibracao:rotular`. Gate da faithfulness: um só veredicto não serve (juiz instável); considerar a mediana de 3.
+  3. **Calibração humana pendente por decisão do Luis (2026-12-28).** Houve uma ronda de ensaio, sem validade, guardada só no disco (`calibracao/ronda-1/`, ignorada pelo git): não a usar nem publicar como resultado. O post #4 depende de uma ronda válida. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
 
 ## Roadmap técnico
 - **v0.2:** FAQ bancário fictício em `data/` + RAG; métricas de faithfulness e relevância (DeepEval); **calibrar o juiz** (rotular manualmente cerca de 30 respostas e medir a concordância juiz vs humano); `--repeat 3` para medir a estabilidade; considerar um juiz de outro fornecedor.
