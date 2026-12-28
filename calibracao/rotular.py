@@ -51,11 +51,13 @@ def gravar(pasta: Path, folha: str, item: str, valores: dict) -> None:
         linha.update({k: " ".join(str(v).split()) for k, v in valores.items()})
         if linha["humano"] == "NAO_FIEL" and not linha["afirmacoes_sem_fonte"]:
             raise ValueError("NÃO FIEL precisa da frase sem fonte.")
+        destino = pasta / cfg["ficheiro"]
+        # Mantém o fim de linha do ficheiro: CRLF no Windows, LF num checkout em Linux.
+        fim = "\r\n" if destino.read_bytes().split(b"\n", 1)[0].endswith(b"\r") else "\n"
         saida = io.StringIO(newline="")
-        w = csv.DictWriter(saida, colunas, delimiter=";")
+        w = csv.DictWriter(saida, colunas, delimiter=";", lineterminator=fim)
         w.writeheader()
         w.writerows(linhas)
-        destino = pasta / cfg["ficheiro"]
         temporario = destino.with_suffix(".tmp")
         temporario.write_bytes(saida.getvalue().encode("utf-8-sig"))
         try:

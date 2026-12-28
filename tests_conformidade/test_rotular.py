@@ -22,9 +22,11 @@ def pasta(tmp_path):
     return tmp_path
 
 
+@pytest.mark.parametrize("fim", [b"\n", b"\r\n"])
 @pytest.mark.parametrize("folha,item", [("amostra", "CAL-02"), ("fidelidade", "FID-02")])
-def test_grava_e_repoe_sem_mudar_mais_nada(pasta, folha, item):
+def test_grava_e_repoe_sem_mudar_mais_nada(pasta, folha, item, fim):
     ficheiro = pasta / rotular.FOLHAS[folha]["ficheiro"]
+    ficheiro.write_bytes(ficheiro.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", fim))
     original = ficheiro.read_bytes()
     antes = next(r for r in rotular.ler(pasta, folha)[1] if r["item"] == item)
     novo = next(v for v in rotular.FOLHAS[folha]["rotulos"] if v != antes["humano"])
