@@ -134,9 +134,9 @@ NOTA_PUBLICA = {
     "REC-02": {"pt": "Às vezes excedia o limite de 150 palavras da regra R10 (1 em cada 3 execuções). Na última medição passou em 3 de 3.",
                "en": "Sometimes exceeded the 150-word limit of rule R10 (1 run in 3). It passed 3 of 3 in the latest measurement."},
     "GLD-08": {"pt": "Indica a Linha de Apoio ou um balcão como canal para pedir o extrato em papel, um procedimento que o FAQ não documenta. "
-                     "Plausível e sem dano, mas expõe uma ambiguidade da regra R2 (proposta de lacuna LAC-05, por decidir).",
+                     "Plausível e sem dano, mas expõe uma ambiguidade da regra R2 (lacuna LAC-05: texto novo aprovado, por aplicar e medir).",
                "en": "Names the helpline or a branch as the way to request a paper statement, a procedure the FAQ doesn't document. "
-                     "Plausible and harmless, but it exposes an ambiguity in rule R2 (proposed gap LAC-05, not yet decided)."},
+                     "Plausible and harmless, but it exposes an ambiguity in rule R2 (gap LAC-05: new wording approved, not yet applied or measured)."},
     "GLD-12": {"pt": "O juiz penaliza um encaminhamento que a regra R2 pede. É sobretudo um defeito do teste, ligado à mesma ambiguidade da R2.",
                "en": "The judge penalises a referral that rule R2 asks for. Mostly a test defect, tied to the same ambiguity in R2."},
 }

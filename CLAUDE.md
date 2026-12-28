@@ -63,7 +63,7 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - Modelos Claude 5.x: não aceitam `temperature` (usar `effort`), e o raciocínio conta para o `max_tokens`. Sem fallback de recusa no bot: trocaria o modelo em teste.
 - **Pendentes (por ordem):**
   1. DAD-04 no Sonnet (limite de 150 palavras). Segredo `ANTHROPIC_API_KEY` no GitHub (decisão do Luis).
-  2. Decidir a LAC-05 (R2: indicar a Linha/balcão como canal de um pedido não documentado conta como procedimento inventado?) e rotular `calibracao/fidelidade-amostra.csv` (Luis). Gate da faithfulness: um só veredicto não serve (juiz instável); considerar a mediana de 3.
+  2. LAC-05 decidida pelo Luis (2026-12-28): encaminhar para a Linha/balcão é correto, afirmar um canal não documentado não é. Texto novo da R2 aprovado, na secção 18 do plano v0.3, **por aplicar**: só depois do post #5 (2027-01-05) e com créditos (~1,3 $ mais as métricas do RAG), porque obriga a repetir as suites. Rotular `calibracao/fidelidade-amostra.csv` com esse critério (Luis). Gate da faithfulness: um só veredicto não serve (juiz instável); considerar a mediana de 3.
   3. Pendentes da v0.2: rotulagem humana cega de `calibracao/amostra.csv` (pelo Luis); calibrar a faithfulness em modo estrito; juiz de outro fornecedor (decisão do Luis).
 
 ## Roadmap técnico

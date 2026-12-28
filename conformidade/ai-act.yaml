@@ -84,7 +84,7 @@ requisitos:
       - docs/plano-de-testes-v0.2.md
     metricas_rag: results/rag-metricas.json
     lacunas:
-      - "A faithfulness em modo estrito (25 de 28 na reavaliação v0.3.4, com a pergunta do cliente no contexto) ainda não cumpre o critério de 90%, e o juiz não é estável (a mesma resposta recebeu 1,00 e 0,71). Falta calibrar com rotulagem humana (calibracao/fidelidade-amostra.csv) e decidir a lacuna LAC-05 (encaminhamento da R2)."
+      - "A faithfulness em modo estrito (25 de 28 na reavaliação v0.3.4, com a pergunta do cliente no contexto) ainda não cumpre o critério de 90%, e o juiz não é estável (a mesma resposta recebeu 1,00 e 0,71). Falta calibrar com rotulagem humana (calibracao/fidelidade-amostra.csv) e aplicar a lacuna LAC-05 (encaminhamento da R2), com texto aprovado a 28/12/2026 e ainda por aplicar e medir."
 
   - id: AIA-03
     artigo: "Art. 15.º"

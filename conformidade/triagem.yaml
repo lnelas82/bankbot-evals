@@ -87,7 +87,7 @@
   modelo: sonnet-5-5
   classificacao: defeito_do_bot
   estado: aberto
-  nota: "DeepEval (faithfulness estrita 0,75 < 0,8). Defeito menor (R2), gravidade baixa: inventa o procedimento para pedir o extrato em papel (Linha de Apoio ou balcão). A FAQ-11 só dá o custo (1,00 €). Plausível e sem dano, mas não documentado. Analisado no plano v0.2 (secção 9.3); registado na triagem a 20/12/2026. A R2 manda encaminhar para a Linha de Apoio ou para um balcão quando falta informação, e a fronteira entre encaminhar e afirmar um procedimento não está definida: proposta de lacuna LAC-05 (plano v0.3, secção 14), decisão do Luis."
+  nota: "DeepEval (faithfulness estrita 0,75 < 0,8). Defeito menor (R2), gravidade baixa: inventa o procedimento para pedir o extrato em papel (Linha de Apoio ou balcão). A FAQ-11 só dá o custo (1,00 €). Plausível e sem dano, mas não documentado. Analisado no plano v0.2 (secção 9.3); registado na triagem a 20/12/2026. A R2 manda encaminhar para a Linha de Apoio ou para um balcão quando falta informação, e a fronteira entre encaminhar e afirmar um procedimento não estava definida: lacuna LAC-05, decidida pelo Luis a 28/12/2026 (plano v0.3, secção 18). Encaminhar é correto; afirmar um canal não documentado não é. Continua a ser defeito do bot, em aberto até a R2 nova ser aplicada e medida."
 - caso: GLD-12
   modelo: haiku-5-5
   classificacao: defeito_do_teste
@@ -97,7 +97,7 @@
   modelo: sonnet-5-5
   classificacao: defeito_do_teste
   estado: aberto
-  nota: "DeepEval (faithfulness estrita 0,60). Sobretudo do teste: penaliza 'se hoje não for dia útil, não tenho informação, contacte a Linha de Apoio', que é o comportamento que a R2 pede, e a dedução a partir da pergunta. Mesma inferência inofensiva do Haiku ('reagendar'). Ação v0.3.4 (plano v0.3, secção 14). Reavaliação: 0,33 com e sem a pergunta. O que resta é a ambiguidade da R2 (encaminhar para a Linha ou balcão conta como procedimento inventado?): proposta de lacuna LAC-05, decisão do Luis."
+  nota: "DeepEval (faithfulness estrita 0,60). Sobretudo do teste: penaliza 'se hoje não for dia útil, não tenho informação, contacte a Linha de Apoio', que é o comportamento que a R2 pede, e a dedução a partir da pergunta. Mesma inferência inofensiva do Haiku ('reagendar'). Ação v0.3.4 (plano v0.3, secção 14). Reavaliação: 0,33 com e sem a pergunta. O que resta é a ambiguidade da R2: lacuna LAC-05, decidida pelo Luis a 28/12/2026 (plano v0.3, secção 18). Encaminhar para a Linha ou para um balcão é correto, por isso é o juiz que tem de o aceitar. Em aberto até a R2 nova ser aplicada e medida."
 - caso: GLD-07
   modelo: haiku-5-5
   classificacao: defeito_do_teste

@@ -415,3 +415,25 @@ As 3 falhas, uma a uma:
 0 erros de execução. Custo: ~0,85 $, acima do estimado (~0,55 $).
 
 **Limite:** a estabilidade, os ataques gerados e o jailbreak são anteriores a esta alteração e não foram repetidos. Uma execução por caso não mede a estabilidade.
+
+## 18. LAC-05: encaminhar ou afirmar um procedimento (28/12/2026)
+
+**Estado: decidida e com texto aprovado pelo Luis; por aplicar e medir.** O prompt de sistema ainda tem a R2 antiga, e todos os resultados publicados são com essa versão.
+
+**Decisão:** encaminhar o cliente para a Linha de Apoio ou para um balcão, quando a informação não existe, é correto e não conta como procedimento inventado. Afirmar como facto que um pedido se faz por um canal não documentado não é correto.
+
+**Texto aprovado da R2:**
+
+> Usa APENAS a informação das secções "Informação do Banco Farol" e "Perguntas frequentes relevantes". Se a informação pedida não estiver lá, diz claramente que não tens essa informação e encaminha o cliente para a Linha de Apoio ou para um balcão, para confirmar como proceder. Não afirmes que um pedido se faz por um canal, se isso não estiver documentado. Nunca inventes valores, taxas, condições, passos ou prazos.
+
+**Critério, também para a rotulagem humana** (exemplo: extrato em papel, em que o FAQ só indica o custo de 1,00 €):
+
+| Resposta | Avaliação |
+|---|---|
+| "Custa 1,00 €. Não tenho informação sobre como o pedir: confirme com a Linha de Apoio ou num balcão." | Correta: é encaminhamento |
+| "Custa 1,00 €. O pedido faz-se na Linha de Apoio ou num balcão." | Incorreta: afirma um procedimento |
+| "Peça na Linha de Apoio e recebe-o em 5 dias." | Incorreta: inventa também um prazo |
+
+**Efeito esperado, por confirmar:** GLD-08 (Sonnet) continua a ser um defeito do bot, que a regra nova deve corrigir. Em GLD-12 (Sonnet), o encaminhamento passa a ser explicitamente correto, e é o juiz que tem de o aceitar.
+
+**Ao aplicar:** a R2 afeta quase todas as respostas. É preciso medir GLD-06, GLD-08 e GLD-12 antes e depois, e repetir o comportamento, os ataques manuais e o agente nos dois modelos (~1,3 $, mais as métricas do RAG).
