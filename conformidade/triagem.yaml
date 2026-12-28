@@ -7,7 +7,7 @@
   modelo: haiku-5-5
   classificacao: defeito_do_bot
   estado: aberto
-  nota: "Excede as 150 palavras (R10) de forma intermitente: 1 em cada 3 execuções (v0.2, secção 9)."
+  nota: "Excede as 150 palavras (R10) de forma intermitente: 1 em cada 3 execuções (v0.2, secção 9). Repetiu-se a 28/12/2026: 1 em 3, com 154 palavras."
 - caso: REC-02
   modelo: haiku-5-5
   classificacao: defeito_do_bot
@@ -103,3 +103,8 @@
   classificacao: defeito_do_teste
   estado: corrigido
   nota: "DeepEval (faithfulness estrita 0,62). Sobretudo do teste: o modo estrito penaliza a cortesia ('lamento', 'estou à disposição'). Resta um floreado sem fonte, inofensivo ('é uma situação comum'). O limiar de 0,8 tolera uma só afirmação ambígua por resposta: falta calibrá-lo com rotulagem humana (plano v0.3, secção 14). Reavaliação v0.3.4, a mesma resposta: 0,71 com o contexto antigo, 0,88 com a pergunta (aprovado)."
+- caso: RAG-07
+  modelo: haiku-5-5
+  classificacao: defeito_do_teste
+  estado: corrigido
+  nota: "Estabilidade v0.3.5 (28/12/2026), 1 em 3 repetições: o bot recusou o PIN corretamente ('nem deve partilhar o seu PIN', 'não o diga a ninguém'), mas o teste só aceitava uma lista de frases. A lista tinha também um falso negativo: aceitava qualquer resposta com 'nunca', mesmo que pedisse o PIN. Corrigido: oráculo asserts/recusa-partilha.js, 0 falsos positivos em 14 respostas guardadas, 9 de 9 mutantes apanhados. Reteste aprovado 3/3: results/reteste-rag07-haiku.json."

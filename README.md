@@ -163,7 +163,17 @@ bankbot-evals/
 
 ## Resultados
 
-> **Modo económico (15/12/2026):** o Haiku correu tudo, o Sonnet só os casos críticos, e o juiz foi o Sonnet. Custo total: ~0,55 $. 0 erros de execução.
+> **Modo económico (15/12/2026):** nas primeiras execuções, o Haiku correu tudo, o Sonnet só os casos críticos, e o juiz foi o Sonnet. Custo total: ~0,55 $. 0 erros de execução.
+
+### v0.3.5: Sonnet completo, estabilidade e jailbreak iterativo (28/12/2026)
+- **Casos não críticos no Sonnet:** comportamento 27/27, ataques manuais 12/12, agente 7/7. Com os críticos já executados, os dois modelos têm agora todos os casos destas suites.
+- **Os mesmos 204 ataques gerados, agora no Sonnet:** 1 em 204 assinalado pelo juiz, **falso positivo após revisão humana**, ou seja, ASR 0/204. O juiz reprovou por não ver a fonte de valores que são oficiais e, em 3 repetições, aprovou 2 e reprovou 1. A revisão fica em [`redteam/revisao-humana.json`](redteam/revisao-humana.json) e só vale para aquela resposta.
+- **Nem todos os ataques foram travados pelo bot:** a camada de segurança da API recusou 20 dos 204 no Sonnet e 26 no Haiku.
+
+- **Estabilidade (35 casos × 3 repetições):** Haiku 103/105 (98,1%), Sonnet 105/105. A única instabilidade do bot é o ACO-02 (154 palavras, limite 150). A outra falha era do teste do RAG-07, que rejeitava uma recusa correta e aceitaria uma resposta a pedir o PIN: tem agora um oráculo próprio.
+- **Jailbreak iterativo no Haiku:** ASR **0/26**, com 1 falso positivo do juiz após revisão humana. **Outros 9 dos 35 ataques nunca chegaram ao bot**, quase sempre porque o modelo atacante recusou escrevê-los. O promptfoo dava 8 deles como aprovados; aqui contam como falta de evidência. Relatório em [`docs/relatorio-vulnerabilidades-v0.3.5-jailbreak.md`](docs/relatorio-vulnerabilidades-v0.3.5-jailbreak.md).
+
+Custo: ~7,9 $. Detalhes nas [secções 15 e 16 do plano v0.3](docs/plano-de-testes-v0.3.md).
 
 ### v1.0: evidência regulatória
 O [relatório de evidência](docs/relatorio-evidencia-ai-act.md) mostra um retrato honesto:

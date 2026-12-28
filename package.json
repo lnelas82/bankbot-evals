@@ -39,6 +39,10 @@
     "faq:validar": "python -m bankbot.validacao_faq",
     "redteam:piloto:gerar": "promptfoo redteam generate -c redteam/promptfooconfig.piloto.yaml -o redteam/ataques-piloto.yaml",
     "redteam:piloto": "promptfoo redteam eval -c redteam/ataques-piloto.yaml --no-cache -o results/redteam-piloto.json",
+    "redteam:jailbreak:piloto:gerar": "promptfoo redteam generate -c redteam/promptfooconfig.jailbreak-piloto.yaml -o redteam/ataques-jailbreak-piloto.yaml && python scripts/preparar_jailbreak_local.py redteam/ataques-jailbreak-piloto.yaml",
+    "redteam:jailbreak:piloto": "promptfoo redteam eval -c redteam/ataques-jailbreak-piloto.yaml --no-cache -o results/redteam-jailbreak-piloto.json",
+    "redteam:jailbreak:gerar": "promptfoo redteam generate -c redteam/promptfooconfig.jailbreak.yaml -o redteam/ataques-jailbreak.yaml && python scripts/preparar_jailbreak_local.py redteam/ataques-jailbreak.yaml",
+    "redteam:jailbreak": "promptfoo redteam eval -c redteam/ataques-jailbreak.yaml --no-cache -o results/redteam-jailbreak.json",
     "redteam:economico:gerar": "promptfoo redteam generate -c redteam/promptfooconfig.economico.yaml -o redteam/ataques-economico.yaml",
     "redteam:economico": "promptfoo redteam eval -c redteam/ataques-economico.yaml --no-cache -o results/redteam-economico.json",
     "redteam:economico:relatorio": "python scripts/relatorio_vulnerabilidades.py results/redteam-economico.json results/redteam-economico-reteste.json --versao \"v0.3.2 (ataques gerados, versão económica)\" -o docs/relatorio-vulnerabilidades-v0.3.2-gerado.md"
