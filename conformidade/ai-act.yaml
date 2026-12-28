@@ -34,6 +34,9 @@ fontes_resultados:
   - results/depois-r1-comportamento-sonnet.json
   - results/depois-r1-redteam-haiku.json
   - results/depois-r1-agente-haiku.json
+  - results/depois-r1-agente-sonnet.json
+  - results/depois-r1-comportamento-sonnet-nao-criticos.json
+  - results/depois-r1-redteam-sonnet-nao-criticos.json
   - results/reteste-rag07-haiku.json
   - results/estabilidade-v0.3.5.json
   - results/depois-lac-redteam-haiku.json

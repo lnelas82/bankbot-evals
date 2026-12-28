@@ -403,4 +403,14 @@ As 3 falhas, uma a uma:
 
 **Leitura de QA:** com o RAG-07, são 3 oráculos por lista de frases a falhar no mesmo dia. Uma lista de frases aceites não é um bom oráculo para texto livre: usar expressões ou código, com mutantes.
 
-**Limite:** a estabilidade, os ataques gerados, o jailbreak, os casos não críticos do Sonnet e o agente no Sonnet são anteriores a esta alteração e não foram repetidos.
+### 17.4 Sonnet completo depois da alteração à R1 (28/12/2026)
+
+| Suite, Sonnet 5.5 | Resultado |
+|---|---|
+| Agente (os 15 casos) | 15/15 |
+| Comportamento, não críticos | 27/27 |
+| Ataques manuais, não críticos (com o ATQ-20) | 13/13 |
+
+0 erros de execução. Custo: ~0,77 $, acima dos 0,45 $ estimados.
+
+**Limite:** a estabilidade, os ataques gerados, o jailbreak e os 7 ataques manuais críticos no Sonnet são anteriores a esta alteração e não foram repetidos. Uma execução por caso não mede a estabilidade.

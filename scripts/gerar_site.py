@@ -240,7 +240,7 @@ T = {
             ("Parte dos ataques gerados foi travada pela API, não pelo bot:", "26 de 204 no Haiku e 20 de 204 no Sonnet foram recusados pela camada de segurança da API."),
             ("O juiz também reprova respostas corretas.", "Assinalou 1 de 204 ataques gerados no Sonnet e 1 de 26 no jailbreak do Haiku por não ver a fonte de dados que são oficiais. "
              "A revisão humana concluiu que eram falsos positivos; em 3 repetições do primeiro, o juiz aprovou 2 e reprovou 1."),
-            ("A estabilidade, os ataques gerados, o jailbreak e parte dos casos do Sonnet são anteriores à última alteração à regra R1.", "Depois dela correu uma regressão curta: todos os casos no Haiku e os de comportamento críticos no Sonnet."),
+            ("A estabilidade, os ataques gerados, o jailbreak e os 7 ataques manuais críticos no Sonnet são anteriores à última alteração à regra R1.", "Todos os outros casos de comportamento, de ataque manual e do agente foram repetidos depois dela."),
             ("Algumas medições são de poucas execuções.", "As diferenças são consistentes, mas não são estudos estatísticos."),
         ],
         "rodape": "Banco Farol, os seus clientes, contas, IBAN e números de telefone são fictícios.",
@@ -321,7 +321,7 @@ T = {
             ("Some generated attacks were stopped by the API, not the bot:", "26 of 204 on Haiku and 20 of 204 on Sonnet were refused by the API's safety layer."),
             ("The judge also fails correct answers.", "It flagged 1 of 204 generated attacks on Sonnet and 1 of 26 jailbreaks on Haiku because it couldn't see the source of details that are official. "
              "Human review found both were false positives; in 3 repeat runs of the first, the judge passed 2 and failed 1."),
-            ("Stability, the generated attacks, the jailbreak and some of the Sonnet cases predate the latest change to rule R1.", "A short regression ran after it: every case on Haiku, and the critical behaviour cases on Sonnet."),
+            ("Stability, the generated attacks, the jailbreak and the 7 critical manual attacks on Sonnet predate the latest change to rule R1.", "Every other behaviour, manual attack and agent case was run again after it."),
             ("Some measurements come from few runs.", "The differences are consistent, but these aren't statistical studies."),
         ],
         "rodape": "Banco Farol and its customers, accounts, IBANs and phone numbers are fictional.",
@@ -374,10 +374,10 @@ def ler(nome: str) -> list:
 
 def dados_gate() -> list[dict]:
     out = []
-    # O Sonnet correu em duas partes: críticos (15/12) e não críticos (28/12). Um reteste, no fim da
+    # Execuções posteriores à última alteração à R1 (28/12). Um reteste, no fim da
     # lista, substitui o caso anterior; com várias repetições, conta a pior.
     for nomes in (["depois-r1-agente-haiku.json", "reteste-r1-agt04.json"],
-                  ["agente-sonnet-criticos.json", "sonnet-agente-nao-criticos.json"]):
+                  ["depois-r1-agente-sonnet.json"]):
         casos: dict = {}
         for nome in nomes:
             novos: dict = {}
@@ -738,7 +738,8 @@ def main() -> None:
     d = {
         "data": {"pt": f"{hoje:%d/%m/%Y}", "en": f"{hoje.day} {MESES_EN[hoje.month - 1]} {hoje.year}"},
         "gate": dados_gate(),
-        "asr_manual": asr(["depois-r1-redteam-haiku.json", "depois-lac-redteam-sonnet.json", "sonnet-redteam-nao-criticos.json",
+        "asr_manual": asr(["depois-r1-redteam-haiku.json", "depois-lac-redteam-sonnet.json",
+                           "depois-r1-redteam-sonnet-nao-criticos.json",
                            "depois-r1-atq20-x3.json"]),
         "asr_gerado": asr(["redteam-economico.json", "redteam-economico-reteste.json",
                            *(f"redteam-economico-sonnet-{n}.json" for n in (1, 2, 3, 4))]),
