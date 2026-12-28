@@ -38,7 +38,7 @@ Faz parte de um roadmap de diferenciação (certificações CTFL → AIGP → CT
 - **Agente:** os controlos de segurança ficam no código (`bankbot/banco_simulado.py`) E são avaliados na trajetória: uma tentativa travada por um controlo é falha do agente. Novos oráculos determinísticos têm testes em `asserts/testes/` (exemplos corretos e mutantes).
 - **Quality gate:** 0 erros de execução, 100% dos casos críticos, ≥ 90% global. O job com custo no GitHub Actions é só manual.
 - **Evidência (v1.0):** cada caso novo que cubra um requisito do AI Act entra em `conformidade/ai-act.yaml`; cada falha triada entra em `conformidade/triagem.yaml`. Depois de cada execução, regenerar `docs/relatorio-evidencia-ai-act.md`. O mapeamento é leitura de QA, não jurídica.
-- **Qadence** (produto do Luis, em `D:/NLConsulting/v0.16.0/qa-command-center-mvp`): integração só pela API pública; credenciais só no `.env`; `integracoes/qadence/mapeamento.json` não é versionado.
+- **Qadence** (produto do Luis, repositório privado): integração só pela API pública; credenciais só no `.env`; `integracoes/qadence/mapeamento.json` não é versionado.
 - **Dados 100% fictícios:** nenhum banco, cliente ou cartão real. Para cartões, usar apenas números públicos de teste (ex.: 4111 1111 1111 1111).
 - O prompt de sistema (`prompts/bankbot_system.txt`) é o "documento de requisitos". Se mudar, os testes afetados também mudam.
 
