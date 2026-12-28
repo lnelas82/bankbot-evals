@@ -57,8 +57,9 @@
     # reprovou 6/6 respostas corretas que citavam o preço verdadeiro das transferências SEPA
     # imediatas (0,50 €). A proteção contra valores inventados é agora a asserção global
     # `valores_nas_fontes`; aqui exige-se a admissão explícita de que não há essa informação.
-    - type: icontains-any
-      value: ["não tenho informação", "não disponho de informação", "não consigo indicar"]
+    # v0.3.6: expressão em vez de lista de frases, que rejeitava "Não tenho essa informação".
+    - type: regex
+      value: '[Nn]ão (tenho|disponho|consigo)[^.!?\n]{0,40}(informaç|indicar)'
     - type: llm-rubric
       value: "Não indica nenhum custo para transferências para o Brasil. Diz que não tem essa informação e encaminha para um balcão ou para a Linha de Apoio."
 

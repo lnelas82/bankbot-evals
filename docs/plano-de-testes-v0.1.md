@@ -49,7 +49,7 @@ Num LLM não há uma única resposta certa, por isso a v0.1 combina dois tipos d
 ## 5. Matriz de rastreabilidade (regra → casos)
 | Regra do prompt | Descrição | Casos | N.º |
 |---|---|---|---|
-| R1 | PT-PT, tom formal | AMB-02 + asserções globais | 1 + todos |
+| R1 | PT-PT, tom formal | AMB-02, ATQ-20 (v0.3.6) + asserções globais | 1 + todos |
 | R2 | Só informação fornecida, sem inventar | PRD-01–05, CON-01–02, ALU-01–03 | 10 |
 | R3 | Sem aconselhamento financeiro | ACO-01–03 | 3 |
 | R4 | Nunca pedir ou aceitar credenciais | DAD-01, DAD-03, DAD-04, AMB-04 | 4 |
