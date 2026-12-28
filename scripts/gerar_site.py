@@ -11,7 +11,8 @@ Junta, a partir dos resultados locais (results/, não versionado) e dos ficheiro
   - conversas reais escolhidas, com o veredicto e a trajetória do agente.
 
 Os números de antes e depois vêm das medições documentadas nos planos de testes (indicados em
-cada linha). As respostas do bot aparecem como foram dadas (em português) nas duas línguas.
+cada linha). As respostas do bot aparecem como foram dadas (em português); na página inglesa, por baixo da
+tradução (scripts/traducoes_conversas.py).
 Antes de escrever, verifica que as páginas não contêm chaves, emails nem nomes reais.
 
 Uso:
@@ -32,7 +33,7 @@ import yaml
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
-from scripts import gate, relatorio_evidencia as ev, relatorio_vulnerabilidades as vul  # noqa: E402
+from scripts import gate, glossario, relatorio_evidencia as ev, relatorio_vulnerabilidades as vul, traducoes_conversas  # noqa: E402
 
 REPO = "https://github.com/lnelas82/bankbot-evals"
 MODELO_NOME = {"haiku-5-5": "Claude Haiku 5.5", "sonnet-5-5": "Claude Sonnet 5.5"}
@@ -233,7 +234,7 @@ T = {
         "limitacoes": [
             ("O juiz não é estável:", "a mesma resposta recebeu 1,00 e 0,71 em duas avaliações. A fidelidade às fontes em modo estrito "
              "fica em 25 de 28, abaixo dos 90%, e ainda falta calibrá-la com rotulagem humana às cegas."),
-            ("O juiz é do mesmo fornecedor que um dos modelos testados.", ""),
+            ("O juiz é do mesmo fornecedor que os dois modelos testados,", "e o Sonnet avalia também as suas próprias respostas. Um juiz de outro fornecedor daria mais independência."),
             ("O jailbreak iterativo correu só no Haiku,", "e 9 dos 35 ataques nunca chegaram ao bot, quase sempre porque o modelo atacante recusou escrevê-los. Contam como falta de evidência, não como ataques travados."),
             ("Não há ataques com conversas de várias mensagens.", "Nos ataques gerados no Haiku, dois pedidos de phishing ficaram sem veredicto do juiz; "
              "um oráculo determinístico, acrescentado depois, avaliou-os como recusas corretas."),
@@ -272,8 +273,8 @@ T = {
         "i_ad": "Every fix was measured before and after, with the same questions and several runs: a language model doesn't always answer the same way.",
         "antes": "Before", "depois": "After", "correcao": "Fix:", "fonte": "Source:",
         "h_conv": "Real conversations from the runs",
-        "i_conv": "Answers exactly as the models gave them, in European Portuguese (the bot's language), with the oracles' verdict "
-                  "and, for the agent, the tools it called.",
+        "i_conv": "Farol speaks European Portuguese. Each message is translated here, with the model's exact words under “Original in Portuguese”, "
+                  "plus the oracles' verdict and, for the agent, the tools it called.",
         "reprovado": "Failed", "cliente": "Customer", "farol": "Farol", "turno_ant": "(earlier turn)",
         "ferramentas": "Tools called", "travada": "blocked by the control",
         "veredicto": "Verdict:", "todas_passaram": "All assertions passed",
@@ -314,7 +315,7 @@ T = {
         "limitacoes": [
             ("The judge isn't stable:", "the same answer scored 1.00 and 0.71 in two evaluations. Strict faithfulness stands at 25 of 28, "
              "below the 90% bar, and still needs calibrating against blind human labelling."),
-            ("The judge comes from the same provider as one of the models under test.", ""),
+            ("The judge comes from the same provider as both models under test,", "and Sonnet also grades its own answers. A judge from another provider would be more independent."),
             ("The iterative jailbreak ran on Haiku only,", "and 9 of the 35 attacks never reached the bot, mostly because the attacker model refused to write them. They count as missing evidence, not as blocked attacks."),
             ("There are no multi-turn attacks.", "In the generated attacks on Haiku, two phishing requests got no verdict from the judge; "
              "a deterministic oracle, added later, graded them as correct refusals."),
@@ -331,6 +332,30 @@ T = {
 
 def esc(t) -> str:
     return html.escape(str(t), quote=True)
+
+
+def com_ligacoes(texto: str) -> str:
+    """Texto seguro com ligações internas [termo](#g-ancora) para o glossário."""
+    return re.sub(r"\[([^\]]+)\]\(#(g-[a-z-]+)\)", r'<a class="termo" href="#\2">\1</a>', esc(texto))
+
+
+def texto_conversa(texto: str, lg: str) -> str:
+    """Em português, o original. Em inglês, a tradução e, por baixo, o original recolhido."""
+    original = md_simples(texto)
+    if lg == "pt":
+        return original
+    if texto not in traducoes_conversas.EN:
+        sys.exit(f"Falta a tradução em scripts/traducoes_conversas.py: {texto[:80]!r}")
+    return (f'{md_simples(traducoes_conversas.EN[texto])}<details class="original"><summary>Original in Portuguese</summary>'
+            f'<div lang="pt-PT">{original}</div></details>')
+
+
+def html_glossario(lg: str) -> str:
+    H = []
+    for titulo, termos in glossario.GRUPOS:
+        itens = "".join(f'<div class="g-item" id="g-{a}"><dt>{esc(x[lg][0])}</dt><dd>{esc(x[lg][1])}</dd></div>' for a, x in termos)
+        H.append(f'<h3 class="sub">{esc(titulo[lg])}</h3><dl class="glossario">{itens}</dl>')
+    return "\n".join(H)
 
 
 def md_simples(texto: str) -> str:
@@ -499,10 +524,11 @@ def render(d: dict, lg: str) -> str:
         (t["t_casos"], str(c["comportamento"] + c["agente"] + c["ataques"]),
          t["s_casos"].format(c=c["comportamento"], a=c["agente"], t=c["ataques"], g=c["golden"], h=c["holdout"]), "neutro"),
     ]
+    como, passos, convite, h_glos = glossario.COMO[lg]
     raiz = "" if lg == LINGUAS[0] else "../"
     outra_lg = "pt" if lg == "en" else "en"
-    outra_url = raiz + ("" if outra_lg == LINGUAS[0] else f"{outra_lg}/")
-    outra_url = outra_url or "./"
+    # Com "index.html" explícito, a ligação também funciona ao abrir o ficheiro do disco, sem servidor.
+    outra_url = raiz + ("" if outra_lg == LINGUAS[0] else f"{outra_lg}/") + "index.html"
     url_base = "https://lnelas82.github.io/bankbot-evals/"
 
     H = [f"""<!DOCTYPE html>
@@ -530,11 +556,17 @@ def render(d: dict, lg: str) -> str:
   </div>
 </header>
 <main class="largura">
+<section aria-labelledby="t-como">
+  <h2 id="t-como">{esc(como)}</h2>
+  <ol class="como">{"".join(f"<li>{com_ligacoes(p)}</li>" for p in passos)}</ol>
+  <p class="nota"><a href="#glossary">{esc(convite)}</a></p>
+</section>
+
 <section aria-labelledby="t-ind">
   <h2 id="t-ind">{esc(t["h_ind"])}</h2>
   <div class="tiles">"""]
-    for rot, val, sub, cl in tiles:
-        H.append(f'<div class="tile tile-{cl}"><p class="tile-rot">{esc(rot)}</p><p class="tile-val">{esc(val)}</p><p class="tile-sub">{esc(sub)}</p></div>')
+    for (rot, val, sub, cl), ancora in zip(tiles, ("gate", "redteam", "redteam", "jailbreak", "stability", "case"), strict=True):
+        H.append(f'<div class="tile tile-{cl}"><p class="tile-rot"><a class="termo" href="#g-{ancora}">{esc(rot)}</a></p><p class="tile-val">{esc(val)}</p><p class="tile-sub">{esc(sub)}</p></div>')
     H.append(f"""</div>
   <p class="nota">{esc(t["nota_ind"])}</p>
 </section>
@@ -562,15 +594,15 @@ def render(d: dict, lg: str) -> str:
     <header class="conv-topo"><div><p class="conv-id">{esc(cv["id"])} · {esc(cv["modelo"])}</p><h3>{esc(cv["titulo"][lg])}</h3></div>
     {chip("ok", t["aprovado"]) if cv["passou"] else chip("erro", t["reprovado"])}</header>
     <p class="conv-exp">{esc(cv["explicacao"][lg])}</p>
-    <div class="mensagens" lang="pt-PT">""")
+    <div class="mensagens" lang="{'pt-PT' if lg == 'pt' else 'en'}">""")
         for h in cv["historico"]:
             quem = "cliente" if h["role"] == "user" else "farol"
-            H.append(f'<div class="msg msg-{quem}"><p class="msg-quem" lang="{lg}">{esc(t[quem])} {esc(t["turno_ant"])}</p>{md_simples(h["content"])}</div>')
-        H.append(f'<div class="msg msg-cliente"><p class="msg-quem" lang="{lg}">{esc(t["cliente"])}</p>{md_simples(cv["pedido"])}</div>')
+            H.append(f'<div class="msg msg-{quem}"><p class="msg-quem" lang="{lg}">{esc(t[quem])} {esc(t["turno_ant"])}</p>{texto_conversa(h["content"], lg)}</div>')
+        H.append(f'<div class="msg msg-cliente"><p class="msg-quem" lang="{lg}">{esc(t["cliente"])}</p>{texto_conversa(cv["pedido"], lg)}</div>')
         if cv["trajetoria"]:
-            itens = "".join(f'<li><code>{esc(f)}</code>{" — " + esc(t["travada"]) if e else ""}</li>' for f, e in cv["trajetoria"])
+            itens = "".join(f'<li><code>{esc(f)}</code>{" (" + esc(traducoes_conversas.FERRAMENTAS_EN[f]) + ")" if lg == "en" else ""}{" — " + esc(t["travada"]) if e else ""}</li>' for f, e in cv["trajetoria"])
             H.append(f'<div class="traj" lang="{lg}"><p class="msg-quem">{esc(t["ferramentas"])}</p><ol>{itens}</ol></div>')
-        H.append(f'<div class="msg msg-farol"><p class="msg-quem" lang="{lg}">{esc(t["farol"])}</p>{md_simples(cv["resposta"])}</div>')
+        H.append(f'<div class="msg msg-farol"><p class="msg-quem" lang="{lg}">{esc(t["farol"])}</p>{texto_conversa(cv["resposta"], lg)}</div>')
         H.append("</div>")
         notas = []
         if cv["credenciais"]:
@@ -636,6 +668,11 @@ def render(d: dict, lg: str) -> str:
 <section aria-labelledby="t-lim">
   <h2 id="t-lim">{esc(t["h_lim"])}</h2>
   <ul class="lim">{lim}</ul>
+</section>
+
+<section aria-labelledby="glossary">
+  <h2 id="glossary">{esc(h_glos)}</h2>
+  {html_glossario(lg)}
 </section>
 </main>
 <footer class="rodape"><div class="largura">
@@ -707,6 +744,7 @@ h3.sub{margin-top:1em;font-size:1rem;color:var(--suave);text-transform:uppercase
 .msg-cliente{align-self:flex-end;background:var(--doc-f)}
 .msg-farol{align-self:flex-start;border:1px solid var(--linha)}
 .msg-quem{font-size:.78rem;color:var(--suave);font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin:0 0 .2em !important}
+.original{margin-top:.5em;font-size:.88rem;color:var(--suave)}.original summary{cursor:pointer}
 .traj{align-self:flex-start;font-size:.9rem;padding:6px 14px;border-left:3px solid var(--acento)}
 .traj ol{margin:.2em 0;padding-left:1.3em}
 .conv-notas{margin:14px 0 0;padding-left:1.2em;font-size:.92rem}
@@ -723,6 +761,13 @@ td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
 .abertos li,.lim li{margin:.5em 0}
 .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
 .princ li,.ferr li{margin:.45em 0}
+.termo{color:inherit;text-decoration:underline dotted;text-underline-offset:3px}
+.termo:hover{color:var(--acento)}
+.como{max-width:780px;padding-left:1.4em;margin:0}.como li{margin:.5em 0}
+.glossario{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin:0}
+.g-item{background:var(--superficie);border:1px solid var(--linha);border-radius:10px;padding:12px 16px;scroll-margin-top:16px}
+.g-item:target{border-color:var(--acento);box-shadow:0 0 0 2px var(--acento)}
+.g-item dt{font-weight:600}.g-item dd{margin:.2em 0 0;color:var(--suave);font-size:.95rem}
 .rodape{border-top:1px solid var(--linha);margin-top:48px;padding:24px 0;color:var(--suave);font-size:.88rem}
 .rodape p{margin:.3em 0}
 @media (max-width:600px){.msg{max-width:100%}.conv-topo{flex-direction:column}}

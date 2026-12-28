@@ -10,6 +10,8 @@ BankBot Evals tests Farol, the AI assistant of a **fictional** bank: it answers 
 
 **📊 [Results page](https://lnelas82.github.io/bankbot-evals/):** key figures, defects measured before and after, real conversations, the EU AI Act evidence and the known limitations. Nothing to install.
 
+**📖 [Glossary](https://lnelas82.github.io/bankbot-evals/#glossary):** judge, oracle, mutant, quality gate and the other terms, in plain words.
+
 | What is evaluated | How |
 |---|---|
 | Answers | 35 cases per model, each traced to a business rule, plus RAG metrics (DeepEval) |
@@ -35,6 +37,8 @@ Este projeto testa o "Farol", um assistente virtual de um banco **fictício** (B
 > Construído em público por um Test Manager com 7 anos de experiência em banca, como parte de uma transição para **AI Quality & Assurance**.
 
 **📊 Página de resultados:** [lnelas82.github.io/bankbot-evals](https://lnelas82.github.io/bankbot-evals/): indicadores, defeitos medidos antes e depois, conversas reais e a evidência para o AI Act, sem instalar nada (em inglês, com [versão em português](https://lnelas82.github.io/bankbot-evals/pt/)).
+
+**📖 [Glossário](https://lnelas82.github.io/bankbot-evals/pt/#glossary):** juiz, oráculo, mutante, quality gate e os outros termos, em linguagem simples.
 
 ---
 
