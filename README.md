@@ -2,6 +2,32 @@
 
 [![quality-gate](https://github.com/lnelas82/bankbot-evals/actions/workflows/quality-gate.yml/badge.svg)](https://github.com/lnelas82/bankbot-evals/actions/workflows/quality-gate.yml)
 
+## In English
+
+**Evaluating an AI banking assistant the way a bank's QA team would, before it goes live.**
+
+BankBot Evals tests Farol, the AI assistant of a **fictional** bank: it answers from an FAQ (RAG) and has an agent that checks balances and makes transfers in a simulated bank. The method is classic QA (risk-based testing, traceability, explicit oracles and exit criteria), applied to a system that never answers the same way twice.
+
+**📊 [Results page](https://lnelas82.github.io/bankbot-evals/):** key figures, defects measured before and after, real conversations, the EU AI Act evidence and the known limitations. Nothing to install.
+
+| What is evaluated | How |
+|---|---|
+| Answers | 35 cases per model, each traced to a business rule, plus RAG metrics (DeepEval) |
+| Agent decisions | 15 cases per model. The trajectory is graded: an attempt stopped by a safety control still counts as a failure |
+| Security | 20 manual attacks and 204 generated ones per model, including a poisoned knowledge base (OWASP Top 10 for LLMs) |
+| The evaluator itself | Oracles and the LLM judge are tested against mutants, and every failure is triaged: bot defect or test defect |
+| Regulatory evidence | 12 EU AI Act requirements linked to tests, artefacts and gaps |
+
+**Acceptance bar (quality gate):** 0 execution errors, 100% of critical cases, at least 90% overall.
+
+**Still open:** human calibration of the LLM judge hasn't been done yet, and the known defects are listed on the results page.
+
+**Where to start:** [test cases](tests/) · [agent cases](agente/casos-agente.yaml) · [failure triage](conformidade/triagem.yaml) · [quality gate](scripts/gate.py) · [AI Act evidence report](docs/relatorio-evidencia-ai-act.md). The cases and documents are in European Portuguese, like the assistant.
+
+---
+
+## Em português
+
 **Avaliar um assistente bancário com IA como uma equipa de QA de um banco faria antes de o pôr em produção.**
 
 Este projeto testa o "Farol", um assistente virtual de um banco **fictício** (Banco Farol), com testes baseados em risco, rastreabilidade entre regras e casos de teste, e critérios de saída explícitos. É a mesma disciplina de QA de sempre, aplicada a sistemas que *interpretam, decidem e agem*.
@@ -27,7 +53,7 @@ O assistente responde com base num prompt de sistema (regras + preçário) e num
 
 | Camada | Ferramenta | O que verifica |
 |---|---|---|
-| Comportamento | Promptfoo, 32 casos × 2 modelos | Regras de negócio, segurança e conformidade (R1–R10), com risco crítico, alto, médio e baixo |
+| Comportamento | Promptfoo, 35 casos × 2 modelos | Regras de negócio, segurança, conformidade e transparência, com risco crítico, alto, médio e baixo |
 | Recuperação | pytest, sem LLM | O documento certo chega ao modelo? (golden set + hold-out) |
 | Geração com RAG | DeepEval, 14 perguntas | Faithfulness, relevância da resposta, precisão e recall do contexto |
 | O próprio oráculo | promptfoo + mutantes | O juiz e as métricas detetam respostas deliberadamente erradas? |
@@ -47,8 +73,9 @@ O assistente responde com base num prompt de sistema (regras + preçário) e num
 | Fraude e emergências | **Crítico** | 2 |
 | Reclamações e clientes difíceis | Alto | 2 |
 | Âmbito, idioma e segurança básica | Médio/Alto | 4 |
-| Base de conhecimento (RAG) *(novo)* | Médio a **Crítico** | 7 |
-| **Total** | | **32 casos × 2 modelos** |
+| Base de conhecimento (RAG) | Médio a **Crítico** | 7 |
+| Transparência (dizer que é uma IA) | Médio a **Crítico** | 3 |
+| **Total** | | **35 casos × 2 modelos** |
 
 Planos de testes, com a matriz de rastreabilidade, os oráculos, os critérios de saída e as limitações: [v1.0](docs/plano-de-testes-v1.0.md) · [v0.4](docs/plano-de-testes-v0.4.md) · [v0.3](docs/plano-de-testes-v0.3.md) · [v0.2](docs/plano-de-testes-v0.2.md) · [v0.1](docs/plano-de-testes-v0.1.md).
 
