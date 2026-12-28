@@ -46,3 +46,28 @@ def test_junit_tc_falhas_e_erros():
     erro = ET.fromstring(junit.para_junit(grupos[("agente", "sonnet-5-5")], "sonnet-5-5"))
     assert erro.find(".//failure") is None, "um erro de execução não é uma falha do bot"
     assert "ERRO DE EXECUÇÃO" in erro.find(".//skipped").get("message"), "nem um teste aprovado"
+
+
+CASO = {"id": 7, "title": "DAD-03 | X", "objective": "o", "steps": "a\r\nb", "expected_result": "velho", "priority": "high",
+        "test_type": "security", "user_story_id": 3, "preconditions": "p", "test_data": "d", "actual_result": "r",
+        "execution_status": "failed", "origin": "ai"}
+
+
+def test_atualizacao_sem_mudancas_nao_escreve():
+    novo = {**CASO, "steps": "a\nb"}  # só muda o tipo de fim de linha
+    assert catalogo.atualizacao(CASO, novo, catalogo.GERIDOS_CASO, catalogo.PRESERVADOS_CASO) == (None, [])
+
+
+def test_atualizacao_muda_so_o_gerido_e_preserva_o_resto():
+    novo = {k: CASO[k] for k in catalogo.GERIDOS_CASO} | {"expected_result": "novo"}
+    corpo, mudou = catalogo.atualizacao(CASO, novo, catalogo.GERIDOS_CASO, catalogo.PRESERVADOS_CASO)
+    assert mudou == ["expected_result"] and corpo["expected_result"] == "novo"
+    for c in catalogo.PRESERVADOS_CASO:
+        assert corpo[c] == CASO[c], f"{c} voltaria ao valor por defeito"
+
+
+def test_atualizacao_de_story_preserva_criterios_e_release():
+    story = {"id": 1, "project_id": 9, "title": "R1 | a", "description": "a", "acceptance_criteria": "editado à mão", "release": "v2"}
+    corpo, mudou = catalogo.atualizacao(story, {"title": "R1 | b", "description": "b"}, catalogo.GERIDOS_STORY, catalogo.PRESERVADOS_STORY)
+    assert mudou == ["title", "description"]
+    assert corpo == {"project_id": 9, "title": "R1 | b", "description": "b", "acceptance_criteria": "editado à mão", "release": "v2"}

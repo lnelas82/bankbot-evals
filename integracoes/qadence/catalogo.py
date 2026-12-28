@@ -41,6 +41,26 @@ def regras() -> dict[str, str]:
     return {**out, **LACUNAS}
 
 
+# Campos que o repositório gere. Os restantes pertencem a quem usa o Qadence e são sempre preservados.
+GERIDOS_STORY = ("title", "description")
+PRESERVADOS_STORY = ("project_id", "acceptance_criteria", "release")
+GERIDOS_CASO = ("title", "objective", "steps", "expected_result", "priority", "test_type", "user_story_id")
+PRESERVADOS_CASO = ("preconditions", "test_data", "actual_result", "execution_status", "origin")
+
+
+def atualizacao(existente: dict, novo: dict, geridos: tuple, preservados: tuple) -> tuple[dict | None, list[str]]:
+    """(corpo completo do PUT, campos alterados), ou (None, []) se nada mudou.
+
+    O PUT do Qadence substitui o registo inteiro: um campo omitido voltaria ao valor por defeito.
+    """
+    def limpo(v):  # o Qadence apara os textos das stories; as mudanças de linha podem vir como CRLF
+        return v.replace("\r\n", "\n").strip() if isinstance(v, str) else v
+    mudou = [c for c in geridos if limpo(existente[c]) != limpo(novo[c])]
+    if not mudou:
+        return None, []
+    return {**{c: existente[c] for c in preservados}, **{c: novo[c] for c in geridos}}, mudou
+
+
 def _passos(v: dict) -> str:
     linhas = []
     if v.get("cenario"):

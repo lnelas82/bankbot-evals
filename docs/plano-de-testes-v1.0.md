@@ -69,11 +69,12 @@ O Qadence (plataforma de gestão de QA) é o sítio onde a equipa vê os requisi
 
 | Passo | Comando | O que faz |
 |---|---|---|
-| Sincronizar | `npm run qadence:sincronizar` | Cria ou atualiza, sem duplicar, o projeto "BankBot Evals": **20 user stories** (R1–R10, A1–A7 e lacunas LAC), **69 casos de teste** ligados à story da sua regra (com passos, resultado esperado, prioridade a partir do risco e tipo) e **3 planos** (Comportamento e RAG, Red teaming, Agente) |
+| Sincronizar | `npm run qadence:sincronizar` | Cria ou atualiza, sem duplicar, o projeto "BankBot Evals": **20 user stories** (R1–R10, A1–A7 e lacunas LAC), **70 casos de teste** ligados à story da sua regra (com passos, resultado esperado, prioridade a partir do risco e tipo) e **3 planos** (Comportamento e RAG, Red teaming, Agente) |
 | Enviar resultados | `npm run qadence:enviar -- results/agente.json` | Converte o resultado do promptfoo em JUnit XML com as chaves `TC-<id>` e envia-o para `POST /api/ci/results`: **uma execução por modelo e por plano**, comparáveis lado a lado |
 | Simular | `... --simular` | Gera o JUnit em `results/` sem enviar nada |
 
 **Decisões de desenho:**
+- **A sincronização atualiza o que mudou no repositório** (desde 28/12/2026). Só escreve quando há diferenças e preserva os campos que o repositório não gere: estado de execução, dados de teste, pré-condições e critérios de aceitação. `npm run qadence:sincronizar -- --simular` mostra as diferenças sem escrever. Uma alteração feita à mão no Qadence num campo gerido pelo repositório (por exemplo, o título ou os passos) é substituída.
 - **Erros de execução vão como "not run"** (`<skipped>`), nunca como aprovados nem como falhas do bot.
 - **Repetições (`--repeat 3`) juntam-se no mesmo caso;** o Qadence fica com o pior resultado.
 - **Credenciais só no `.env`:**
